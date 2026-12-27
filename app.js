@@ -8,7 +8,7 @@ function button(text,act,css=''){
 }
 // El fragmento de la URL no se envía al servidor de GitHub Pages.
 const profileSlot='math-every-day-perfil-v1';
-const publishable='';
+const publishable='sb_publishable_w9GFVw07GsvRCKWeUF4twQ_IjqrcD-r';
 const endpoint='https://afolyzsihqzuijijqgwf.supabase.co/rest/v1/rpc/med_sync';
 let profile=null, syncing=false, queued=false, retryTimer, key='math-every-day-v1';
 function syncStatus(text){
@@ -54,9 +54,17 @@ async function syncProgress(){
       body:JSON.stringify({p_token:profile.token,p_data:progress})});
     if(!response.ok)throw Error();
     const remote=await response.json();
-    if(!remote){syncStatus('Enlace no válido · Solo local');return}
+    if(!remote){
+      syncStatus('Enlace no válido · Solo local');
+      el('alert').hidden=false;
+      el('alert').textContent='Este enlace ya no funciona. Pide uno nuevo para guardar tu avance en otros dispositivos.';
+      return;
+    }
     mergeProgress(remote);
-    if(current){streak();levelInfo()}
+    if(current){
+      streak();
+      levelInfo();
+    }
     syncStatus('Sincronizado');
   }catch{
     syncStatus('Pendiente · Reintentar');
@@ -331,7 +339,7 @@ function loadChallenge(r){
   index=entrenando()?progress.plan.paso:0;
   levelInfo();
   el('title').textContent=r.titulo;
-  el('day').textContent=entrenando()?'Problema '+(progress.plan.turno+1):'Repaso';
+  el('day').textContent=entrenando()?'Problema '+(progress.plan.turno%25+1):'Repaso';
   el('topic').textContent=r.tema;
   showStep(false);
   window.scrollTo(0,0);
