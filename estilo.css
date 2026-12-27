@@ -83,7 +83,7 @@ h1{font-size:29px;margin:10px 0 7px}#problem{font-size:16px;line-height:1.4}
 #meter i.complete{background:#29926d}
 #offline{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#596a65}
 #offline.ready{color:var(--green)}
-#offline.ready:before{content:'✓';background:#d9ecdd;color:#155742;border-radius:50%;display:grid;place-items:center;width:18px;height:18px;font-size:12px;font-weight:700}
+#offline.ready:before{content:'âœ“';background:#d9ecdd;color:#155742;border-radius:50%;display:grid;place-items:center;width:18px;height:18px;font-size:12px;font-weight:700}
 #catalog .group{display:flex;font-size:15px;font-weight:700;margin-top:8px;justify-content:space-between;align-items:center;gap:10px}
 #catalog .group span{font-weight:500}
 #catalog .group.locked{color:#5e6b64;border-top:1px solid var(--line);margin:8px 0 0;padding-top:15px}
@@ -143,3 +143,19 @@ article{position:static}
 #drawing.blocks{margin:0 -5%}
 }
 @media(max-width:375px){.models-top button{font-size:12px;padding:0 7px}#legend{padding:0}#instruction{font-size:13px}#walk{margin-inline:-5%}}
+
+/* El dibujo y la operaciÃ³n forman una sola explicaciÃ³n. */
+#feedback.explained strong{font-size:18px}
+.reason{margin:10px -5px 12px;overflow:hidden;background:#fff;border-radius:14px;color:#153f35}
+.reason svg{display:block;width:100%;max-width:440px;height:auto;margin:auto;font-family:system-ui,sans-serif;letter-spacing:-.25px}
+.reason figcaption{padding:10px 7px 12px;text-align:center;border-top:1px solid #def0e6;font-size:clamp(16px,4.6vw,19px);font-weight:750;line-height:1.3;text-wrap:balance}
+.try .reason figcaption{border-color:#ffe4c2;color:#833d11}
+@media(prefers-reduced-motion:no-preference){
+  .reason{animation:revelar .28s ease-out}
+  @keyframes revelar{from{opacity:0;transform:translateY(6px)}}
+}
+
+#profile{display:flex;gap:12px;align-items:center;color:var(--green);border-bottom:1px solid var(--line);padding:3px 0}
+#player{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:46px}
+#sync{font-size:13px;color:var(--muted);line-height:1.25}
+#logout{font-weight:650;font-size:14px;margin-left:auto;padding:0 6px}
