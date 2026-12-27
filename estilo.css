@@ -83,7 +83,7 @@ h1{font-size:29px;margin:10px 0 7px}#problem{font-size:16px;line-height:1.4}
 #meter i.complete{background:#29926d}
 #offline{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#596a65}
 #offline.ready{color:var(--green)}
-#offline.ready:before{content:'âœ“';background:#d9ecdd;color:#155742;border-radius:50%;display:grid;place-items:center;width:18px;height:18px;font-size:12px;font-weight:700}
+#offline.ready:before{content:'✓';background:#d9ecdd;color:#155742;border-radius:50%;display:grid;place-items:center;width:18px;height:18px;font-size:12px;font-weight:700}
 #catalog .group{display:flex;font-size:15px;font-weight:700;margin-top:8px;justify-content:space-between;align-items:center;gap:10px}
 #catalog .group span{font-weight:500}
 #catalog .group.locked{color:#5e6b64;border-top:1px solid var(--line);margin:8px 0 0;padding-top:15px}
@@ -144,7 +144,7 @@ article{position:static}
 }
 @media(max-width:375px){.models-top button{font-size:12px;padding:0 7px}#legend{padding:0}#instruction{font-size:13px}#walk{margin-inline:-5%}}
 
-/* El dibujo y la operaciÃ³n forman una sola explicaciÃ³n. */
+/* El dibujo y la operación forman una sola explicación. */
 #feedback.explained strong{font-size:18px}
 .reason{margin:10px -5px 12px;overflow:hidden;background:#fff;border-radius:14px;color:#153f35}
 .reason svg{display:block;width:100%;max-width:440px;height:auto;margin:auto;font-family:system-ui,sans-serif;letter-spacing:-.25px}
