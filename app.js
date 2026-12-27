@@ -8,7 +8,7 @@ function button(text,act,css=''){
 }
 // El fragmento de la URL no se envía al servidor de GitHub Pages.
 const profileSlot='math-every-day-perfil-v1';
-const publishable='';
+const publishable='sb_publishable_w9GFVw07GsvRCKWeUF4twQ_IjqrcD-r';
 const endpoint='https://afolyzsihqzuijijqgwf.supabase.co/rest/v1/rpc/med_sync';
 let profile=null, syncing=false, queued=false, retryTimer, key='math-every-day-v1';
 function syncStatus(text){
@@ -23,9 +23,14 @@ function save(){
   if(profile)syncProgress();
 }
 function mergeProgress(other){
+  const plan=other.plan;
+  if(plan&&(plan.nivel>progress.plan.nivel||plan.nivel===progress.plan.nivel&&plan.fecha>progress.plan.fecha)){
+    progress.plan=plan;
+    progress.step={...other.step};
+  }
   for(const [id,date] of Object.entries(other.done)){
     progress.done[id]=Math.max(progress.done[id]||0,date);
-    delete progress.step[id];
+    if(!other.step[id])delete progress.step[id];
   }
   for(const id of Object.keys(other.step))if(!Object.hasOwn(progress.done,id))progress.step[id]=1;
   progress.days=[...new Set([...progress.days,...other.days])].sort((a,b)=>a-b);
@@ -49,9 +54,17 @@ async function syncProgress(){
       body:JSON.stringify({p_token:profile.token,p_data:progress})});
     if(!response.ok)throw Error();
     const remote=await response.json();
-    if(!remote){syncStatus('Enlace no válido · Solo local');return}
+    if(!remote){
+      syncStatus('Enlace no válido · Solo local');
+      el('alert').hidden=false;
+      el('alert').textContent='Este enlace ya no funciona. Pide uno nuevo para guardar tu avance en otros dispositivos.';
+      return;
+    }
     mergeProgress(remote);
-    if(current){streak();levelInfo()}
+    if(current){
+      streak();
+      levelInfo();
+    }
     syncStatus('Sincronizado');
   }catch{
     syncStatus('Pendiente · Reintentar');
@@ -87,7 +100,7 @@ async function openProfile(){
   el('player').textContent=String(account.name||'Perfil').slice(0,32);
   el('sync').onclick=async()=>{
     await syncProgress();
-    if(current&&!locked&&progress.step[current.id]===1&&index===0&&!el('answers').hidden)loadChallenge(current);
+    if(current&&!locked&&!el('answers').hidden)loadChallenge(enCurso());
   };
   el('logout').onclick=()=>{
     try{localStorage.removeItem(profileSlot)}catch{}
@@ -111,50 +124,48 @@ const day=localDay();
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&localDay()!==day)location.reload();
 });
-const names=['Primeros pasos','Conecta ideas','Grandes desafíos'];
-let progress={days:[],done:{},step:{}}, list, levels, current, index, locked;
-const done=r=>Object.hasOwn(progress.done,r.id);
-const finished=n=>levels[n-1].every(done);
-const unlocked=()=>{const i=levels.findIndex(group=>!group.every(done));return i<0?levels.length:i+1};
-const available=r=>r.nivel<=unlocked()||done(r)||!!progress.step[r.id];
-const firstPending=()=>list.find(r=>!done(r));
-function levelInfo(){
-  const group=levels[current.nivel-1],count=group.filter(done).length;
-  el('badge').textContent='Nivel '+current.nivel;
-  el('levelname').textContent=names[current.nivel-1];
-  el('meter').replaceChildren(...group.map(r=>ui('i','',done(r)?'complete':'')));
-  el('level').setAttribute('aria-label','Nivel '+current.nivel+' · '+names[current.nivel-1]+'. '+count+' de '+group.length+' retos completados. Ver niveles');
+const meta=5;
+let names=[],progress={days:[],done:{},step:{}}, list,levels,current,index,locked;
+const blankPlan=()=>({nivel:1,racha:0,turno:0,paso:0,fallo:false,fin:false,fecha:0});
+const unlocked=()=>progress.plan.nivel;
+const available=r=>r.nivel<=unlocked();
+const enCurso=()=>levels[unlocked()-1][progress.plan.turno%25];
+const entrenando=()=>!progress.plan.fin&&current===enCurso();
+function actualizarPlan(){
+  progress.plan.fecha=Math.max(Date.now(),progress.plan.fecha+1);
 }
-let mode='bloques', modelStep=0, models=[], hinted=false, resolved=false;
-function draw(hint=false,solved=false){
-  hinted=hint;
-  resolved=solved;
-  models=bloques.vistas(current.id,current.pasos[index].modelo??index);
-  modelStep=solved?models.length-1:hint?Math.min(models.length-1,Math.max(modelStep,1)):0;
+function levelInfo(){
+  const p=progress.plan;
+  const bien=current.nivel<p.nivel||p.fin?meta:current.nivel===p.nivel?p.racha:0;
+  el('badge').textContent='Nivel '+current.nivel+' de '+levels.length;
+  el('levelname').textContent=names[current.nivel-1];
+  el('meter').replaceChildren(...Array.from({length:meta},(_,i)=>ui('i','',i<bien?'complete':'')));
+  el('level').setAttribute('aria-label','Nivel '+current.nivel+'. '+bien+' de '+meta+' problemas seguidos sin fallos. Ver niveles');
+}
+let mode='bloques',modelStep=0;
+function draw(hint=false){
+  modelStep=hint?1:0;
   paintModel();
 }
 function paintModel(){
-  const use=mode==='bloques'&&models.length>0;
-  el('models').hidden=!models.length;
-  el('walk').hidden=!use;
-  el('drawing').classList.toggle('blocks',use);
+  const use=mode==='bloques';
+  const [image,message]=bloques.vistas(current,index,use?null:current.icono)[modelStep];
+  el('models').hidden=false;
+  el('walk').hidden=false;
+  el('drawing').classList.add('blocks');
   el('useBlocks').setAttribute('aria-pressed',String(use));
   el('useScene').setAttribute('aria-pressed',String(!use));
-  if(use){
-    const [image,message]=models[modelStep];
-    document.querySelector('article').style.setProperty('--wash','#e5f1e9');
-    el('drawing').innerHTML=bloques.imagen(image);
-    el('instruction').textContent=message;
-    el('dots').replaceChildren(...models.map((_,k)=>ui('i','',k===modelStep?'active':'')));
-    el('back').disabled=modelStep===0;
-    el('forward').disabled=modelStep===models.length-1;
-    el('forward').setAttribute('aria-label','Paso siguiente del dibujo, actual '+(modelStep+1)+' de '+models.length);
-  }else if(['caramelos','galletas','cromos'].includes(current.id))ilustrarReparto(current.id,current.pasos[index].modelo??index,hinted,resolved);
-  else if(current.id==='tren')ilustrarTren();
-  else ilustrar(current.id);
+  document.querySelector('article').style.setProperty('--wash','#e5f1e9');
+  el('drawing').innerHTML=image;
+  el('instruction').textContent=index===1&&modelStep===0?current.pasos[0].resultado:message;
+  el('dots').replaceChildren(...[0,1].map(k=>ui('i','',k===modelStep?'active':'')));
+  el('back').disabled=modelStep===0;
+  el('forward').disabled=modelStep===1;
+  el('back').setAttribute('aria-label','Ver los datos');
+  el('forward').setAttribute('aria-label','Ver el dibujo con la pista');
 }
-el('back').onclick=()=>{if(modelStep>0){modelStep--;paintModel()}};
-el('forward').onclick=()=>{if(modelStep+1<models.length){modelStep++;paintModel()}};
+el('back').onclick=()=>draw(false);
+el('forward').onclick=()=>draw(true);
 el('useBlocks').onclick=()=>{mode='bloques';paintModel()};
 el('useScene').onclick=()=>{mode='dibujo';paintModel()};
 el('legend').onclick=()=>{
@@ -187,7 +198,7 @@ function explain(option){
   feedback(ok?'¡Buen razonamiento!':'Mira esta pista',ok?step.explicacion:option.error,!ok);
   const f=el('feedback');
   f.classList.add('explained');
-  const diagram=bloques.explicar(current.id,step.modelo??index,ok);
+  const diagram=bloques.explicar(current,index,ok,mode==='bloques'?null:current.icono);
   if(diagram){
     const panel=ui('figure','','reason');
     const chart=ui('div','');
@@ -210,17 +221,23 @@ function reveal(){
   }else if(actions.getBoundingClientRect().bottom>innerHeight-15)actions.scrollIntoView({block:'end'});
 }
 function advance(){
-  if(index===current.pasos.length-1){summary();return}
   index++;
   showStep(true);
 }
 function select(b,option){
   if(locked)return;
   const actions=el('actions');
-  draw(true,!!option.correcta);
+  draw(true);
   b.disabled=true;
   b.firstChild.textContent=option.correcta?'✓':'×';
   if(!option.correcta){
+    if(entrenando()){
+      progress.plan.fallo=true;
+      progress.plan.racha=0;
+      actualizarPlan();
+      levelInfo();
+      save();
+    }
     b.classList.add('wrong');
     explain(option);
     actions.replaceChildren(button('Volver a intentarlo',()=>{
@@ -237,28 +254,26 @@ function select(b,option){
     for(const choice of el('answers').children)choice.disabled=true;
     explain(option);
     const last=index===current.pasos.length-1;
-    if(last){
-      const before=unlocked(),pending=firstPending();
-      progress.done[current.id]=day;
-      if(unlocked()>before)el('feedback').append(ui('span','★ Has desbloqueado el nivel '+unlocked(),'award'));
-      else if(pending&&!firstPending())el('feedback').append(ui('span','★ ¡Has completado todos los niveles!','award'));
-      levelInfo();
-      delete progress.step[current.id];
-      if(!progress.days.includes(day))progress.days.push(day);
-      streak();
-    }else progress.step[current.id]=index+1;
-    progress.last=current.id;
+    if(last)complete();
+    else{
+      if(entrenando()){
+        progress.step[current.id]=1;
+        progress.plan.paso=1;
+        actualizarPlan();
+      }
+      actions.replaceChildren(button('Ir al paso 2 →',advance,'primary'));
+    }
+    if(entrenando()||last)progress.last=current.id;
     save();
-    actions.replaceChildren(button(last?'Ver lo aprendido →':'Siguiente pregunta →',advance,'primary'));
   }
   reveal();
 }
 function showStep(focus){
   const step=current.pasos[index];
-  el('problem').textContent=step.situacion||current.situacion;
+  el('problem').textContent=current.situacion;
   draw();
   locked=false;
-  el('stage').textContent='Pregunta '+(index+1)+' de '+current.pasos.length;
+  el('stage').textContent='Paso '+(index+1)+' de '+current.pasos.length;
   el('steps').replaceChildren(...current.pasos.map((_,k)=>ui('i','',k<=index?'filled':'')));
   el('question').textContent=step.pregunta;
   el('answers').replaceChildren(...step.opciones.map((opt,i)=>{
@@ -283,55 +298,67 @@ function showStep(focus){
     else window.scrollTo(0,0);
   }
 }
-function summary(){
-  el('stage').textContent='✓ Reto completado';
-  el('question').textContent='¿Qué idea te llevas hoy?';
-  el('answers').replaceChildren();
-  feedback(current.tema,current.aprendizaje);
-  const next=firstPending();
-  if(!next)el('feedback').append(ui('span','★ Has completado los '+levels.length+' niveles. ¡Puedes volver a practicar cuando quieras!','award'));
-  else if(finished(current.nivel)&&next.nivel>current.nivel)el('feedback').append(ui('span','★ Nivel '+current.nivel+' superado. Ya puedes jugar a «'+names[next.nivel-1]+'».','award'));
-  const label=!next?'Ver mis niveles':next.nivel>current.nivel?'Ir al nivel '+next.nivel+' →':'Siguiente reto →';
-  el('actions').replaceChildren(button('Repetir',()=>loadChallenge(current,true)),button(label,next?()=>loadChallenge(next):library,'primary'));
-  el('question').focus({preventScroll:true});
-  reveal();
+function complete(){
+  const p=progress.plan;
+  const practice=!entrenando();
+  const award=text=>el('feedback').append(ui('span',text,'award'));
+  progress.done[current.id]=day;
+  delete progress.step[current.id];
+  if(!progress.days.includes(day))progress.days.push(day);
+  if(!practice){
+    p.paso=0;
+    p.turno++;
+    if(!p.fallo)p.racha++;
+    if(p.racha===meta){
+      if(p.nivel===levels.length){
+        p.fin=true;
+        award('★ ¡Lo has conseguido! Has superado los 20 niveles.');
+      }else{
+        p.nivel++;
+        p.racha=0;
+        p.turno=0;
+        award('★ ¡Vas muy bien! Has resuelto 5 seguidos sin fallar. Subes al nivel '+p.nivel+'.');
+      }
+    }else if(p.fallo){
+      award('¡Ya te sale! Practicamos otro parecido en este nivel.');
+    }else{
+      award('¡Muy bien! Llevas '+p.racha+' de 5 seguidos sin fallar.');
+    }
+    p.fallo=false;
+    actualizarPlan();
+  }else award('¡Buen repaso!');
+  levelInfo();
+  streak();
+  const next=p.fin?null:enCurso();
+  const label=p.fin?'Ver mis niveles':practice?'Volver a mi nivel':next.nivel>current.nivel?'Empezar el nivel '+next.nivel+' →':'Otro problema →';
+  el('actions').replaceChildren(button(label,()=>next?loadChallenge(next):library(),'primary'));
 }
-function loadChallenge(r,reset=false){
+function loadChallenge(r){
   if(!available(r))return;
   current=r;
-  index=reset?0:(progress.step[r.id]||0);
-  // Una partida de tres preguntas puede haber quedado en el antiguo último paso.
-  if(index>=r.pasos.length)index=r.pasos.length-1;
-  if(!r.pasos[index])index=0;
-  if(reset)delete progress.step[r.id];
-  progress.last=r.id;
-  remember();
+  index=entrenando()?progress.plan.paso:0;
   levelInfo();
-  const group=levels[r.nivel-1];
   el('title').textContent=r.titulo;
-  el('day').textContent='Reto '+(group.indexOf(r)+1)+' de '+group.length;
+  el('day').textContent=entrenando()?'Problema '+(progress.plan.turno%25+1):'Repaso';
   el('topic').textContent=r.tema;
   showStep(false);
   window.scrollTo(0,0);
 }
 function library(){
-  el('stats').textContent=list.filter(done).length+' de '+list.length+' retos completados';
+  const p=progress.plan;
+  el('stats').textContent=p.fin?'¡Has superado todos los niveles!':'Nivel '+p.nivel+' de 20 · '+p.racha+' de 5 seguidos sin fallar';
   const box=el('catalog');
   box.replaceChildren();
   levels.forEach((group,k)=>{
-    const closed=k+1>unlocked();
-    const title=ui('div',(k+1)+' · '+names[k],'group'+(closed?' locked':''));
-    const count=group.filter(done).length;
-    title.append(ui('span',closed?'Completa el nivel '+k:count+' de '+group.length));
-    box.append(title);
-    for(const [i,r] of group.entries()){
-      const b=button('',()=>{el('library').close();loadChallenge(r,done(r)&&!progress.step[r.id])},(done(r)?'done ':'')+(current===r?'current':''));
-      b.disabled=!available(r);
-      const num=ui('b',done(r)?'✓':String(i+1));
-      if(b.disabled)num.innerHTML='<svg width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="8" width="14" height="10" rx="3"/><path d="M5 8V6a4 4 0 1 1 8 0v2"/></svg>';
-      b.append(num,ui('div',r.titulo),ui('span',b.disabled?'':progress.step[r.id]?'Continuar':done(r)?'Repetir':'→'));
-      box.append(b);
-    }
+    const n=k+1,passed=n<p.nivel||p.fin,closed=n>p.nivel;
+    const b=button('',()=>{
+      el('library').close();
+      const review=group.find(r=>!progress.done[r.id])||group[day%group.length];
+      loadChallenge(passed?review:enCurso());
+    },passed?'done':closed?'':'current');
+    b.disabled=closed;
+    b.append(ui('b',n),ui('div',names[k]),ui('span',closed?'Bloqueado':passed?'Repasar':'Continuar'));
+    box.append(b);
   });
   el('library').showModal();
   el('library').scrollTop=0;
@@ -362,7 +389,11 @@ async function offline(){
       registration.active.postMessage('check-offline',[channel.port2]);
     });
   }
-  sw.addEventListener('controllerchange',verify);
+  const updating=!!sw.controller;
+  sw.addEventListener('controllerchange',()=>{
+    if(updating){location.reload();return}
+    verify();
+  });
   try{
     if(sw.controller)verify();
     await sw.register('./sw.js',{updateViaCache:'none'});
@@ -373,19 +404,21 @@ async function start(){
   el('open').disabled=true;
   try{
     list=window.retosLocales||await fetch('./retos.json',{cache:'no-cache'}).then(r=>r.json());
+    if(!list[0].inicio){offline();throw Error('Catálogo antiguo')}
+    names=[...new Map(list.map(r=>[r.nivel,r.tema])).values()];
     levels=names.map((_,i)=>list.filter(r=>r.nivel===i+1));
     await openProfile();
     try{
       const stored=JSON.parse(localStorage.getItem(key));
       if(stored?.done && stored.step && Array.isArray(stored.days))progress=stored;
     }catch{}
+    if(!progress.plan)progress.plan=blankPlan();
     await syncProgress();
+    document.querySelector('#library small').textContent='Cada nivel tiene 25 problemas. Para subir, resuelve 5 seguidos sin fallar en ninguno de los dos pasos. Si fallas, puedes volver a intentarlo.';
     streak();
     el('game').hidden=false;
     document.querySelector('.overview').hidden=false;
-    const last=list.find(r=>progress.last===r.id&&available(r)&&(!done(r)||progress.step[r.id]))||list.find(r=>progress.step[r.id]&&!done(r));
-    const daily=list[day%list.length];
-    loadChallenge(last||firstPending()||daily);
+    loadChallenge(progress.plan.fin?list[day%list.length]:enCurso());
     el('open').disabled=false;
     el('open').onclick=library;
     el('level').onclick=library;
