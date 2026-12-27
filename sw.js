@@ -1,6 +1,6 @@
 // La compilación identifica todos los recursos del sitio por su contenido.
 const prefix='math-every-day:'+self.registration.scope+'@';
-const cacheName=prefix+'df0fe896169de2ac';
+const cacheName=prefix+'62d607e8368f2388';
 const files=['index.html','estilo.css','marca.svg','icono.png','icono-192.png','manifest.webmanifest','dibujos.js','bloques.js','app.js','retos.json'];
 const urls=files.map(file=>new URL(file,self.registration.scope).href);
 
