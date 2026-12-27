@@ -55,7 +55,7 @@ function ilustrarReparto(id,paso,ayuda,resuelto){
   if(grupos&&id!=='galletas'){
     const vertical=id==='cromos';
     for(let i=0;i<(vertical?cols:filas);i++){
-      const elegido=(resuelto||paso===1)&&i<(vertical?2:1);
+      const elegido=(resuelto||paso===1)&&(vertical?(paso===2?i>=2:i<2):i>0);
       svg+=`<rect x="${x0+(vertical?i*ancho:0)+2}" y="${y0+(vertical?0:i*alto)+2}" width="${(vertical?ancho:ancho*cols)-4}" height="${(vertical?alto*filas:alto)-4}" rx="13" fill="${elegido?'#ffd18b':'#ffffffa6'}" stroke="${elegido?'#bf7131':'#fff'}" stroke-width="1.6"/>`;
     }
   }

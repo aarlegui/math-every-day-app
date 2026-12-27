@@ -6,7 +6,103 @@ function button(text,act,css=''){
   b.onclick=act;
   return b;
 }
-const key='math-every-day-v1';
+// El fragmento de la URL no se envía al servidor de GitHub Pages.
+const profileSlot='math-every-day-perfil-v1';
+const publishable='';
+const endpoint='https://afolyzsihqzuijijqgwf.supabase.co/rest/v1/rpc/med_sync';
+let profile=null, syncing=false, queued=false, retryTimer, key='math-every-day-v1';
+function syncStatus(text){
+  el('sync').textContent=text;
+}
+function remember(){
+  try{localStorage.setItem(key,JSON.stringify(progress))}
+  catch{el('alert').hidden=false;el('alert').textContent='El navegador no permite guardar tu progreso. Puedes seguir practicando durante esta sesión.'}
+}
+function save(){
+  remember();
+  if(profile)syncProgress();
+}
+function mergeProgress(other){
+  for(const [id,date] of Object.entries(other.done)){
+    progress.done[id]=Math.max(progress.done[id]||0,date);
+    delete progress.step[id];
+  }
+  for(const id of Object.keys(other.step))if(!Object.hasOwn(progress.done,id))progress.step[id]=1;
+  progress.days=[...new Set([...progress.days,...other.days])].sort((a,b)=>a-b);
+  if(other.last&&progress.step[other.last]&&!progress.step[progress.last])progress.last=other.last;
+  remember();
+}
+async function syncProgress(){
+  if(!profile)return;
+  if(!publishable){syncStatus('Solo en este dispositivo');return}
+  if(syncing){queued=true;return}
+  clearTimeout(retryTimer);
+  if(!navigator.onLine){syncStatus('Pendiente de conexión');return}
+  syncing=true;
+  syncStatus('Sincronizando…');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),4500);
+  try{
+    const response=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'omit',
+      redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,
+      headers:{apikey:publishable,'Content-Type':'application/json'},
+      body:JSON.stringify({p_token:profile.token,p_data:progress})});
+    if(!response.ok)throw Error();
+    const remote=await response.json();
+    if(!remote){syncStatus('Enlace no válido · Solo local');return}
+    mergeProgress(remote);
+    if(current){streak();levelInfo()}
+    syncStatus('Sincronizado');
+  }catch{
+    syncStatus('Pendiente · Reintentar');
+    retryTimer=setTimeout(syncProgress,30000);
+  }finally{
+    clearTimeout(timer);
+    syncing=false;
+    if(queued){queued=false;syncProgress()}
+  }
+}
+async function openProfile(){
+  if(window.retosLocales)return;
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  const incoming=fragment.has('p');
+  let account;
+  if(incoming){
+    account={token:fragment.get('p'),name:fragment.get('nombre')};
+    history.replaceState(null,'',location.pathname+location.search);
+  }else{
+    try{account=JSON.parse(localStorage.getItem(profileSlot))}catch{}
+  }
+  if(!account&&!incoming)return;
+  if(!/^[A-Za-z0-9_-]{43}$/.test(account?.token||'')){
+    el('alert').hidden=false;
+    el('alert').textContent='Enlace incompleto. Abre de nuevo el enlace personal.';
+    return;
+  }
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(account.token));
+  key+=':'+Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  profile=account;
+  try{localStorage.setItem(profileSlot,JSON.stringify(account))}catch{}
+  el('profile').hidden=false;
+  el('player').textContent=String(account.name||'Perfil').slice(0,32);
+  el('sync').onclick=async()=>{
+    await syncProgress();
+    if(current&&!locked&&progress.step[current.id]===1&&index===0&&!el('answers').hidden)loadChallenge(current);
+  };
+  el('logout').onclick=()=>{
+    try{localStorage.removeItem(profileSlot)}catch{}
+    location.reload();
+  };
+  window.addEventListener('online',syncProgress);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncProgress()});
+}
+window.addEventListener('hashchange',()=>{
+  if(new URLSearchParams(location.hash.slice(1)).has('p'))location.reload();
+});
+window.addEventListener('storage',event=>{
+  if(event.key===profileSlot&&event.newValue!==JSON.stringify(profile))location.reload();
+});
+
 function localDay(){
   const now=new Date();
   return Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
@@ -33,7 +129,7 @@ let mode='bloques', modelStep=0, models=[], hinted=false, resolved=false;
 function draw(hint=false,solved=false){
   hinted=hint;
   resolved=solved;
-  models=bloques.vistas(current.id,index);
+  models=bloques.vistas(current.id,current.pasos[index].modelo??index);
   modelStep=solved?models.length-1:hint?Math.min(models.length-1,Math.max(modelStep,1)):0;
   paintModel();
 }
@@ -53,7 +149,7 @@ function paintModel(){
     el('back').disabled=modelStep===0;
     el('forward').disabled=modelStep===models.length-1;
     el('forward').setAttribute('aria-label','Paso siguiente del dibujo, actual '+(modelStep+1)+' de '+models.length);
-  }else if(['caramelos','galletas','cromos'].includes(current.id))ilustrarReparto(current.id,index,hinted,resolved);
+  }else if(['caramelos','galletas','cromos'].includes(current.id))ilustrarReparto(current.id,current.pasos[index].modelo??index,hinted,resolved);
   else if(current.id==='tren')ilustrarTren();
   else ilustrar(current.id);
 }
@@ -73,14 +169,6 @@ el('legend').onclick=()=>{
   el('pieces').showModal();
 };
 el('exitPieces').onclick=el('returnGame').onclick=()=>el('pieces').close();
-try {
-  const stored=JSON.parse(localStorage.getItem(key));
-  if(stored?.done && stored.step && Array.isArray(stored.days)) progress=stored;
-} catch {}
-function save(){
-  try{localStorage.setItem(key,JSON.stringify(progress))}
-  catch{el('alert').hidden=false;el('alert').textContent='El navegador no permite guardar tu progreso. Puedes seguir practicando durante esta sesión.'}
-}
 function streak(){
   const days=new Set(progress.days);
   let end=days.has(day)?day:day-1, count=0;
@@ -91,11 +179,35 @@ function streak(){
 function feedback(title,text,retry=false){
   const f=el('feedback');
   f.className=retry?'try':'';
+  el('answers').hidden=false;
   f.replaceChildren(ui('strong',title),document.createTextNode(text));
+}
+function explain(option){
+  const step=current.pasos[index], ok=!!option.correcta;
+  feedback(ok?'¡Buen razonamiento!':'Mira esta pista',ok?step.explicacion:option.error,!ok);
+  const f=el('feedback');
+  f.classList.add('explained');
+  const diagram=bloques.explicar(current.id,step.modelo??index,ok);
+  if(diagram){
+    const panel=ui('figure','','reason');
+    const chart=ui('div','');
+    chart.innerHTML=diagram.svg;
+    chart.setAttribute('role','img');
+    chart.setAttribute('aria-label',diagram.alt);
+    panel.append(chart,ui('figcaption',diagram.resultado));
+    f.firstChild.after(panel);
+  }
+  el('answers').hidden=true;
 }
 function reveal(){
   const actions=el('actions');
-  if(actions.getBoundingClientRect().bottom>innerHeight-15)actions.scrollIntoView({block:'end'});
+  const f=el('feedback');
+  if(f.classList.contains('explained')){
+    const head=el('question');
+    head.focus({preventScroll:true});
+    if(actions.getBoundingClientRect().bottom>innerHeight-15 || head.getBoundingClientRect().top<0)
+      head.scrollIntoView({block:'start'});
+  }else if(actions.getBoundingClientRect().bottom>innerHeight-15)actions.scrollIntoView({block:'end'});
 }
 function advance(){
   if(index===current.pasos.length-1){summary();return}
@@ -110,13 +222,20 @@ function select(b,option){
   b.firstChild.textContent=option.correcta?'✓':'×';
   if(!option.correcta){
     b.classList.add('wrong');
-    feedback('Revisa esta idea',option.error+' Prueba otra opción.',true);
-    actions.replaceChildren();
+    explain(option);
+    actions.replaceChildren(button('Volver a intentarlo',()=>{
+      el('feedback').replaceChildren();
+      el('feedback').className='';
+      el('answers').hidden=false;
+      actions.replaceChildren();
+      el('question').focus({preventScroll:true});
+      el('question').scrollIntoView({block:'start'});
+    },'primary'));
   }else{
     locked=true;
     b.classList.add('right');
     for(const choice of el('answers').children)choice.disabled=true;
-    feedback('¡Buen razonamiento!',current.pasos[index].explicacion);
+    explain(option);
     const last=index===current.pasos.length-1;
     if(last){
       const before=unlocked(),pending=firstPending();
@@ -130,7 +249,7 @@ function select(b,option){
     }else progress.step[current.id]=index+1;
     progress.last=current.id;
     save();
-    actions.replaceChildren(button(last?'Ver lo aprendido →':'Siguiente paso →',advance,'primary'));
+    actions.replaceChildren(button(last?'Ver lo aprendido →':'Siguiente pregunta →',advance,'primary'));
   }
   reveal();
 }
@@ -139,7 +258,7 @@ function showStep(focus){
   el('problem').textContent=step.situacion||current.situacion;
   draw();
   locked=false;
-  el('stage').textContent='Paso '+(index+1)+' de '+current.pasos.length;
+  el('stage').textContent='Pregunta '+(index+1)+' de '+current.pasos.length;
   el('steps').replaceChildren(...current.pasos.map((_,k)=>ui('i','',k<=index?'filled':'')));
   el('question').textContent=step.pregunta;
   el('answers').replaceChildren(...step.opciones.map((opt,i)=>{
@@ -147,7 +266,9 @@ function showStep(focus){
     b.append(ui('b',String.fromCharCode(65+i)),ui('span',opt.texto));
     return b;
   }));
+  el('answers').hidden=false;
   el('feedback').replaceChildren();
+  el('feedback').className='';
   const hint=button('Ver una pista',()=>{
     draw(true);
     feedback('Una pista',step.pista);
@@ -179,10 +300,12 @@ function loadChallenge(r,reset=false){
   if(!available(r))return;
   current=r;
   index=reset?0:(progress.step[r.id]||0);
+  // Una partida de tres preguntas puede haber quedado en el antiguo último paso.
+  if(index>=r.pasos.length)index=r.pasos.length-1;
   if(!r.pasos[index])index=0;
   if(reset)delete progress.step[r.id];
   progress.last=r.id;
-  save();
+  remember();
   levelInfo();
   const group=levels[r.nivel-1];
   el('title').textContent=r.titulo;
@@ -251,10 +374,16 @@ async function start(){
   try{
     list=window.retosLocales||await fetch('./retos.json',{cache:'no-cache'}).then(r=>r.json());
     levels=names.map((_,i)=>list.filter(r=>r.nivel===i+1));
+    await openProfile();
+    try{
+      const stored=JSON.parse(localStorage.getItem(key));
+      if(stored?.done && stored.step && Array.isArray(stored.days))progress=stored;
+    }catch{}
+    await syncProgress();
     streak();
     el('game').hidden=false;
     document.querySelector('.overview').hidden=false;
-    const last=list.find(r=>progress.last===r.id&&available(r)&&(!done(r)||progress.step[r.id]));
+    const last=list.find(r=>progress.last===r.id&&available(r)&&(!done(r)||progress.step[r.id]))||list.find(r=>progress.step[r.id]&&!done(r));
     const daily=list[day%list.length];
     loadChallenge(last||firstPending()||daily);
     el('open').disabled=false;
