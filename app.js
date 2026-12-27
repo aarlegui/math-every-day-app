@@ -187,32 +187,18 @@ function levelInfo(){
   el('meter').replaceChildren(...Array.from({length:meta},(_,i)=>ui('i','',i<bien?'complete':'')));
   el('level').setAttribute('aria-label','Nivel '+current.nivel+'. '+names[current.nivel-1]+'. Abrir mapa de niveles');
 }
-let mode='bloques',modelStep=0;
-function draw(hint=false){
-  modelStep=hint?1:0;
-  paintModel();
-}
-function paintModel(){
+let mode='dibujo',eleccion=null;
+function ilustrarReto(){
   const use=mode==='bloques';
-  const [image,message]=bloques.vistas(current,index,use?null:current.icono)[modelStep];
-  el('models').hidden=false;
-  el('walk').hidden=!!prueba;
-  el('drawing').classList.add('blocks');
+  document.querySelector('.models-top').hidden=!current.inicio.some(([,n])=>typeof n==='number');
   el('useBlocks').setAttribute('aria-pressed',String(use));
   el('useScene').setAttribute('aria-pressed',String(!use));
-  document.querySelector('article').style.setProperty('--wash','#e5f1e9');
-  el('drawing').innerHTML=image;
-  el('instruction').textContent=index===1&&modelStep===0?current.pasos[0].resultado:message;
-  el('dots').replaceChildren(...[0,1].map(k=>ui('i','',k===modelStep?'active':'')));
-  el('back').disabled=modelStep===0;
-  el('forward').disabled=modelStep===1;
-  el('back').setAttribute('aria-label','Ver los datos');
-  el('forward').setAttribute('aria-label','Ver el dibujo con la pista');
+  el('drawing').innerHTML=bloques.grafico(current.inicio,use?null:current.icono);
+  el('drawing').setAttribute('aria-label',bloques.descripcion(current.inicio));
+  if(locked&&document.querySelector('.reason div'))document.querySelector('.reason div').innerHTML=bloques.grafico(current.dibujo,use?null:current.icono,true);
 }
-el('back').onclick=()=>draw(false);
-el('forward').onclick=()=>draw(true);
-el('useBlocks').onclick=()=>{mode='bloques';paintModel()};
-el('useScene').onclick=()=>{mode='dibujo';paintModel()};
+el('useBlocks').onclick=()=>{mode='bloques';ilustrarReto()};
+el('useScene').onclick=()=>{mode='dibujo';ilustrarReto()};
 el('legend').onclick=()=>{
   const info=[['Unidad','1 cubito','1'],['Decena','10 cubitos','10'],['Centena','10 barras','100'],['Millar','10 placas','1000']];
   el('pieceList').replaceChildren(...info.map(([title,description,number],i)=>{
@@ -232,113 +218,123 @@ function streak(){
   el('streak').innerHTML='<svg width="21" height="24" viewBox="0 0 24 28" aria-hidden="true"><path d="M11 1C12 9 2 10 2 17a10 10 0 0020 0c0-3-1-6-4-9 0 3-1 4-2 4C17 6 14 3 11 1" fill="#ee8037"/><path d="M12 14c0 4-5 5-4 9 1 4 8 4 9-1 0-3-3-6-5-8" fill="#ffd669"/></svg>'+count;
   el('streak').setAttribute('aria-label','Racha de '+count+(count===1?' día':' días'));
 }
-function feedback(title,text,retry=false){
-  const f=el('feedback');
-  f.className=retry?'try':'';
-  el('answers').hidden=false;
-  f.replaceChildren(ui('strong',title),document.createTextNode(text));
-}
-function explain(option){
-  const step=current.pasos[index], ok=!!option.correcta;
-  feedback(ok?'¡Buen razonamiento!':'Mira esta pista',ok?step.explicacion:option.error,!ok);
-  const f=el('feedback');
-  f.classList.add('explained');
-  const diagram=bloques.explicar(current,index,ok||!!prueba,mode==='bloques'?null:current.icono);
-  if(diagram){
-    const panel=ui('figure','','reason');
-    const chart=ui('div','');
-    chart.innerHTML=diagram.svg;
-    chart.setAttribute('role','img');
-    chart.setAttribute('aria-label',diagram.alt);
-    panel.append(chart,ui('figcaption',diagram.resultado));
-    f.firstChild.after(panel);
+// Los dos pasos se califican juntos. Se puede cambiar la respuesta antes de justificarla.
+function guardarEleccion(){
+  if(prueba)return;
+  const p=progress.plan;
+  p.paso=index;
+  if(index===1){
+    p.eleccion=eleccion;
+    progress.step[current.id]=1;
+  }else{
+    delete p.eleccion;
+    delete progress.step[current.id];
   }
-  el('answers').hidden=true;
+  progress.last=current.id;
+  actualizarPlan();
+  save();
 }
-function reveal(){
-  const actions=el('actions');
-  const f=el('feedback');
-  if(f.classList.contains('explained')){
-    const head=el('question');
-    head.focus({preventScroll:true});
-    if(actions.getBoundingClientRect().bottom>innerHeight-15 || head.getBoundingClientRect().top<0)
-      head.scrollIntoView({block:'start'});
-  }else if(actions.getBoundingClientRect().bottom>innerHeight-15)actions.scrollIntoView({block:'end'});
+function enfocar(elemento){
+  elemento.focus({preventScroll:true});
+  if(innerWidth<=790)document.querySelector('article').scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
 }
-function advance(){
-  index++;
+function cambiarRespuesta(){
+  if(locked)return;
+  index=0;
+  guardarEleccion();
   showStep(true);
 }
-function select(b,option){
-  if(locked)return;
-  if(prueba){responderPrueba(option);return}
-  const actions=el('actions');
-  draw(true);
-  b.disabled=true;
-  b.firstChild.textContent=option.correcta?'✓':'×';
-  if(!option.correcta){
-    progress.plan.fallo=true;
-    progress.plan.racha=0;
-    actualizarPlan();
-    levelInfo();
-    save();
-    b.classList.add('wrong');
-    explain(option);
-    actions.replaceChildren(button('Volver a intentarlo',()=>{
-      el('feedback').replaceChildren();
-      el('feedback').className='';
-      el('answers').hidden=false;
-      actions.replaceChildren();
-      el('question').focus({preventScroll:true});
-      el('question').scrollIntoView({block:'start'});
-    },'primary'));
-  }else{
-    locked=true;
-    b.classList.add('right');
-    for(const choice of el('answers').children)choice.disabled=true;
-    explain(option);
-    const last=index===current.pasos.length-1;
-    if(last)complete();
-    else{
-      progress.step[current.id]=1;
-      progress.plan.paso=1;
-      actualizarPlan();
-      actions.replaceChildren(button('Ir al paso 2 →',advance,'primary'));
-    }
-    progress.last=current.id;
-    save();
-  }
-  reveal();
+el('change').onclick=cambiarRespuesta;
+function elegirRespuesta(i){
+  if(locked||index!==0)return;
+  eleccion=i;
+  index=1;
+  guardarEleccion();
+  showStep(true);
 }
 function showStep(focus){
-  const step=current.pasos[index];
-  el('problem').textContent=current.situacion;
-  draw();
   locked=false;
-  el('stage').textContent='Paso '+(index+1)+' de '+current.pasos.length;
-  el('steps').replaceChildren(...current.pasos.map((_,k)=>ui('i','',k<=index?'filled':'')));
-  el('question').textContent=step.pregunta;
-  el('answers').replaceChildren(...step.opciones.map((opt,i)=>{
-    const b=button('',()=>select(b,opt),'answer');
-    b.append(ui('b',String.fromCharCode(65+i)),ui('span',opt.texto));
+  const razon=index===1;
+  const [pregunta,metodo]=current.pasos;
+  el('game').className=razon?'thinking':'picking';
+  el('problem').textContent=current.situacion;
+  el('prompt').textContent=pregunta.pregunta;
+  el('question').textContent=razon?metodo.pregunta:'Elige tu respuesta';
+  el('first').setAttribute('aria-current',razon?'false':'step');
+  el('second').setAttribute('aria-current',razon?'step':'false');
+  el('selected').hidden=!razon;
+  el('choice').textContent=razon?pregunta.opciones[eleccion].texto:'';
+  el('change').hidden=false;
+  el('answers').hidden=false;
+  el('answers').className=razon?'methods':current.nivel===19?'numbers orders':'numbers';
+  el('answers').replaceChildren(...current.pasos[index].opciones.map((opt,i)=>{
+    const b=button('',()=>razon?calificar(i):elegirRespuesta(i),'answer');
+    if(razon)b.append(ui('b',String.fromCharCode(65+i)));
+    if(!razon&&eleccion!==null)b.setAttribute('aria-pressed',String(i===eleccion));
+    b.append(ui('span',opt.texto));
     return b;
   }));
-  el('answers').hidden=false;
   el('feedback').replaceChildren();
   el('feedback').className='';
-  const hint=button('Ver una pista',()=>{
-    draw(true);
-    feedback('Una pista',step.pista);
-    hint.remove();
-    reveal();
-  });
-  hint.insertAdjacentHTML('afterbegin','<svg width="19" height="21" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M8 17c0-4-4-4-4-9a7 7 0 1114 0c0 5-4 5-4 9H8zm1 4h4M9 8q0-2 2-2"/></svg>');
-  el('actions').replaceChildren(...(prueba?[]:[hint]));
-  if(focus){
-    el('question').focus({preventScroll:true});
-    if(innerWidth<=790)document.querySelector('article').scrollIntoView({block:'start'});
-    else window.scrollTo(0,0);
+  el('actions').replaceChildren();
+  el('clue').hidden=true;
+  if(!prueba){
+    const hint=button('Ver una pista',()=>{
+      el('clue').textContent=current.pista;
+      el('clue').hidden=false;
+      hint.remove();
+      el('clue').scrollIntoView({block:'nearest'});
+    },'hint');
+    el('actions').append(hint);
   }
+  ilustrarReto();
+  if(focus)enfocar(el('question'));
+}
+function mostrarSolucion(respuesta,razon){
+  const a=!!respuesta.correcta,r=!!razon.correcta;
+  const titulo=a&&r?'¡Bien pensado!':a?'¡Resultado correcto! Revisa el porqué.':
+    r?'¡Buena idea! Revisa el resultado.':'Vamos a verlo paso a paso';
+  el('game').className='solved';
+  el('answers').hidden=true;
+  el('selected').hidden=true;
+  el('clue').hidden=true;
+  el('question').textContent=titulo;
+  const feedback=el('feedback');
+  feedback.className=a&&r?'explained':'explained try';
+  const marks=ui('div','','marks');
+  marks.append(ui('span',(a?'✓ ':'✕ ')+'Tu respuesta · '+respuesta.texto,a?'yes':'no'),
+               ui('span',(r?'✓ ':'✕ ')+'Tu idea · '+razon.texto,r?'yes':'no'));
+  const panel=ui('figure','','reason'),chart=ui('div','');
+  chart.innerHTML=bloques.grafico(current.dibujo,mode==='bloques'?null:current.icono,true);
+  chart.setAttribute('role','img');
+  chart.setAttribute('aria-label',bloques.descripcion(current.dibujo));
+  panel.append(chart,ui('figcaption',current.resultado));
+  feedback.replaceChildren(marks,panel,ui('p',current.explicacion));
+}
+function calificar(i){
+  if(locked||index!==1)return;
+  locked=true;
+  const respuesta=current.pasos[0].opciones[eleccion],razon=current.pasos[1].opciones[i];
+  const bien=!!respuesta.correcta&&!!razon.correcta;
+  mostrarSolucion(respuesta,razon);
+  if(prueba)responderPrueba(bien);
+  else if(bien){
+    delete progress.plan.eleccion;
+    complete();
+    save();
+  }else{
+    progress.plan.fallo=true;
+    progress.plan.racha=0;
+    // Cuando solo falla la explicación, conserva el resultado para el reintento.
+    if(!respuesta.correcta){index=0;eleccion=null}
+    guardarEleccion();
+    levelInfo();
+    el('actions').replaceChildren(button(respuesta.correcta?'Volver a elegir el porqué':'Volver a intentarlo',()=>showStep(true),'primary'));
+  }
+  el('question').focus({preventScroll:true});
+  if(innerWidth<=790)el('question').scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
 }
 function complete(){
   const p=progress.plan;
@@ -379,7 +375,10 @@ function complete(){
 }
 function loadChallenge(r){
   current=r;
-  index=progress.plan.paso;
+  const p=progress.plan;
+  // Una partida del formato antiguo no tenía respuesta inicial guardada.
+  eleccion=p.paso===1&&Number.isInteger(p.eleccion)&&r.pasos[0].opciones[p.eleccion]?p.eleccion:null;
+  index=eleccion===null?0:1;
   levelInfo();
   el('title').textContent=r.titulo;
   el('day').textContent='Problema '+(levels[r.nivel-1].indexOf(r)+1);
@@ -414,7 +413,7 @@ function problemaPrueba(){
   current=pool[Math.floor(Math.random()*pool.length)];
   usados.add(current.id);
   index=0;
-  prueba.fallo=false;
+  eleccion=null;
   el('title').textContent=current.titulo;
   el('day').textContent='Problema '+(historial.length+1)+' de '+longitudPrueba;
   el('topic').textContent=current.tema;
@@ -426,27 +425,13 @@ function cerrarPrueba(){
   prueba=null;
   loadChallenge(enCurso());
 }
-function responderPrueba(opcion){
-  locked=true;
-  const bien=!!opcion.correcta;
-  explain(opcion);
-  const actions=el('actions');
-  if(!bien){
-    prueba.fallo=true;
-    el('feedback').firstChild.textContent='Vamos a verlo';
-    el('feedback').append(ui('span',current.pasos[index].explicacion,'award'));
-  }
-  if(index===0){
-    actions.replaceChildren(button('Ir al paso 2 →',advance,'primary'));
-  }else{
-    const h=prueba.historial;
-    h.push({nivel:current.nivel,acierto:!prueba.fallo});
-    const final=h.length===longitudPrueba;
-    if(final)prueba.resultado=Math.min(levels.length,estimar(h)+1);
-    levelInfo();
-    actions.replaceChildren(button(final?'Ver mi nivel →':'Siguiente problema →',final?resultadoPrueba:problemaPrueba,'primary'));
-  }
-  reveal();
+function responderPrueba(bien){
+  const h=prueba.historial;
+  h.push({nivel:current.nivel,acierto:bien});
+  const final=h.length===longitudPrueba;
+  if(final)prueba.resultado=Math.min(levels.length,estimar(h)+1);
+  levelInfo();
+  el('actions').replaceChildren(button(final?'Ver mi nivel →':'Siguiente problema →',final?resultadoPrueba:problemaPrueba,'primary'));
 }
 function resultadoPrueba(){
   const n=prueba.resultado,aciertos=prueba.historial.filter(r=>r.acierto).length;
@@ -542,7 +527,7 @@ async function start(){
   el('open').disabled=true;
   try{
     list=window.retosLocales||await fetch('./retos.json',{cache:'no-cache'}).then(r=>r.json());
-    if(!list[0].inicio){offline();throw Error('Catálogo antiguo')}
+    if(!list[0].dibujo||list[0].pasos[0].opciones.length!==6){offline();throw Error('Catálogo antiguo')}
     names=[...new Map(list.map(r=>[r.nivel,r.tema])).values()];
     levels=names.map((_,i)=>list.filter(r=>r.nivel===i+1));
     await openProfile();

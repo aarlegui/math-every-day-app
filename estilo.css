@@ -5,7 +5,7 @@ body{margin:0;color:var(--ink);font:16px/1.52 -apple-system,BlinkMacSystemFont,"
 .wrap{max-width:1120px;width:91%;margin:auto}
 h1,h2,p{margin:0}
 header{border-bottom:1px solid #e1e5dd}
-.bar,.logo,nav,.track,.tags,.heading,button,#steps,#streak{display:flex;align-items:center}
+.bar,.logo,nav,.track,.tags,.heading,button,#streak{display:flex;align-items:center}
 .bar,.track,.heading{justify-content:space-between}
 .bar{height:86px}
 .logo{font-weight:780;font-size:22px;letter-spacing:-1px;gap:10px}
@@ -27,20 +27,12 @@ h1{font-size:clamp(32px,3.5vw,48px);line-height:1.08;letter-spacing:-.047em;marg
 #drawing svg{width:100%;display:block;max-height:300px}
 #exercise{padding-top:10px;min-width:0}
 .track{gap:20px}
-#stage{color:var(--green);font-size:14px;font-weight:700}
-#steps{gap:5px;flex:0 1 122px}
-#steps i{height:6px;border-radius:8px;flex:1;background:#dfe6df}
-#steps .filled{background:#24926c}
 h2{letter-spacing:-.035em;line-height:1.21;font-size:clamp(24px,2.15vw,30px);text-wrap:pretty}
 #question{margin:17px 0 23px;scroll-margin:20px}
 #answers{display:grid;gap:12px}
 .answer{background:white;border:1.5px solid var(--line);border-radius:18px;padding:18px;gap:15px;box-shadow:0 2px 0 #122f2707;font-size:17px;line-height:1.45;letter-spacing:-.15px;transition:background .15s,border-color .15s}
 .answer b{flex:none;display:grid;place-items:center;width:36px;height:36px;background:#f2f5ef;color:#37574c;font-size:15px;border-radius:12px}
 @media(hover:hover){.answer:not(:disabled):hover,#open:hover{border-color:#39866d;background:#f4faf6}button:not(:disabled):active{transform:translateY(1px)}}
-.answer.wrong{border-color:#ce8542;background:#fff5e8}
-.wrong b{background:#ffe1bc;color:#864511}
-.answer.right{border-color:#328366;background:#eaf7ef}
-.right b{background:var(--green);color:white}
 #actions{display:flex;justify-content:center;margin-top:13px;gap:10px}
 #actions button{justify-content:center;font-weight:650;color:var(--green);font-size:15px;padding:0 10px}
 #actions .primary{background:var(--green);color:white;flex:1;padding:12px 15px;min-height:50px;border-radius:14px}
@@ -63,7 +55,7 @@ article{position:relative;top:auto;padding:18px 19px 0;border-radius:22px}
 .tags{font-size:12px;gap:8px}#day{font-size:11px}#topic{padding:3px 10px}
 h1{font-size:29px;margin:10px 0 7px}#problem{font-size:16px;line-height:1.4}
 #drawing{margin:3px -5% 0}#drawing svg{height:clamp(106px,30vw,150px)}
-#exercise{padding:0 1px}#stage{font-size:13px}#steps{flex-basis:88px}
+#exercise{padding:0 1px}
 #question{font-size:22px;margin:10px 0 14px}
 #answers{gap:9px}.answer{padding:13px 12px;gap:11px;font-size:16px;line-height:1.39;border-radius:15px}
 .answer b{width:30px;height:32px;border-radius:10px;font-size:14px}
@@ -96,22 +88,13 @@ h1{font-size:29px;margin:10px 0 7px}#problem{font-size:16px;line-height:1.4}
  #game{padding-top:6px}
  #drawing svg{height:clamp(124px,35vw,156px)}
 }
-.models-top,.models-top>div,#dots,#pieceList>div{display:flex;align-items:center}
+.models-top,.models-top>div,#pieceList>div{display:flex;align-items:center}
 .models-top{justify-content:space-between;gap:4px;margin:18px 0 0}
 .models-top>div{padding:3px;border-radius:13px;background:#ffffff94}
 .models-top button{justify-content:center;padding:0 12px;min-height:38px;font-size:14px;font-weight:650;border-radius:10px}
 .models-top button[aria-pressed=true],#returnGame{background:var(--green);color:white}
 #legend{padding:0 3px;gap:5px;min-height:44px}
 #legend span{font-size:17px}
-#drawing.blocks{margin:0 -3%}
-#drawing.blocks svg{max-height:192px}
-#walk{display:grid;align-items:center;grid-template-columns:44px 1fr 44px;gap:8px;margin:0 -3% 20px}
-#walk button{width:44px;height:44px;border-radius:50%;background:#fff;color:#14634d;font:500 32px/1 sans-serif;justify-content:center;padding-bottom:4px}
-#walk button:disabled{background:#ffffff65;color:#82968d}
-#instruction{font-size:15px;line-height:1.35;text-align:center;font-weight:500;text-wrap:pretty}
-#dots{justify-content:center;gap:5px;margin-top:9px}
-#dots i{width:6px;height:6px;border-radius:8px;background:#a5c3b6}
-#dots .active{background:#14634d;width:16px}
 #pieceList{margin:10px 0 16px}
 #pieceList>div{border-bottom:1px solid var(--line);gap:12px;padding:7px 0}
 #pieceList svg{width:27%;min-width:66px}
@@ -120,17 +103,6 @@ h1{font-size:29px;margin:10px 0 7px}#problem{font-size:16px;line-height:1.4}
 #pieces p{font-size:15px;color:var(--muted);margin-top:10px}
 #returnGame{width:100%;justify-content:center;font-weight:650}
 #exitPieces{font-size:28px;width:44px;justify-content:center}
-article{position:static}
-@media(max-width:790px){
-.models-top{margin-top:8px}.models-top button{font-size:13px;min-height:40px;padding:0 10px}
-#drawing.blocks svg{height:clamp(100px,29vw,140px)}
-#instruction{font-size:14px}
-#walk{gap:5px;margin-bottom:14px}
-#dots{margin-top:6px}
-#drawing.blocks{margin:0 -5%}
-}
-@media(max-width:375px){.models-top button{font-size:12px;padding:0 7px}#legend{padding:0}#instruction{font-size:13px}#walk{margin-inline:-5%}}
-
 /* El dibujo y la operación forman una sola explicación. */
 #feedback.explained strong{font-size:18px}
 .reason{margin:10px -5px 12px;overflow:hidden;background:#fff;border-radius:14px;color:#153f35}
@@ -182,4 +154,83 @@ article{position:static}
   .stop span{max-width:96%}
   #assessment{padding:10px;font-size:15px}
   #assessment span{font-size:12px}
+}
+
+/* Un enunciado común para las dos decisiones. */
+article{background:linear-gradient(135deg,#e4f4da,#d1eee8);padding-bottom:22px;scroll-margin:10px}
+#buddy{position:absolute;right:5%;top:23px;width:19%;max-width:84px;height:auto}
+.tags,h1{margin-right:19%}
+.tags{flex-wrap:wrap;gap:5px 10px}
+h1{font-size:clamp(29px,3.1vw,43px);margin-top:14px}
+#prompt{margin-top:5px;font-size:clamp(18px,1.55vw,21px);font-weight:700;line-height:1.36}
+#drawing{margin:18px -2% 0}
+#drawing svg{max-height:220px}
+.models-top{margin-top:12px}
+.track{gap:14px;color:#646d68;font-size:16px;font-weight:650}
+.track span{display:flex;align-items:center;gap:8px}
+.track b{border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#e7eae4}
+.track i{height:2px;background:#dbe3dc;flex:1}
+.track [aria-current=step]{color:var(--green)}
+.track [aria-current=step] b{background:var(--green);color:white}
+#selected{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#edebfd;color:#3d3784;border-radius:14px;margin:15px 0 0;padding:3px 14px;font-size:15px;font-weight:550}
+#choice{font-size:19px;margin-left:6px;vertical-align:middle}
+#change{text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:650}
+#question{margin:24px 0 18px}
+.numbers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.numbers .answer{min-height:clamp(85px,11vh,112px);font-size:clamp(27px,3vw,41px);font-weight:750;letter-spacing:-.04em;justify-content:center;color:#39357e;border:2px solid #dcd9f3;box-shadow:0 4px 0 #dcd9f3;padding:5px;font-variant-numeric:tabular-nums}
+.orders{grid-template-columns:repeat(2,minmax(0,1fr))}
+.orders .answer{font-size:17px;letter-spacing:0;min-height:70px;text-align:center}
+.methods .answer{font-size:17px;padding:11px 15px;line-height:1.35;gap:13px;box-shadow:0 2px 0 #dce5de;font-weight:500}
+.methods b{color:#494092;background:#f1efff}
+@media(hover:hover){.numbers .answer:hover{background:#f1efff;border-color:#938cda}.methods .answer:hover b{background:var(--green);color:white}}
+.numbers .answer[aria-pressed=true]{border-color:#796ebf;background:#eeebff}
+.numbers .answer:active{transform:translateY(3px);box-shadow:none}
+#actions .hint{gap:7px;padding:0 15px;margin-top:5px;background:#fcf1d2;color:#764608;border-radius:24px}
+.hint:before{content:'?';border:2px solid currentColor;border-radius:50%;width:17px;line-height:17px;font-size:13px}
+#clue{background:#fcf1d2;color:#653d08;border-radius:14px;margin-top:16px;padding:13px 16px}
+.solved .track{display:none}
+.solved #question{margin-top:0}
+.marks{display:grid;gap:5px;font-weight:600;line-height:1.35}
+.yes{color:#135a40}.no{color:#8d3418}
+@media(prefers-reduced-motion:no-preference){
+  #buddy{animation:saludo .55s ease-out;transform-origin:50% 95%}
+  .answer{animation:revelar .18s ease-out}
+  @keyframes saludo{25%{transform:rotate(-9deg)}65%{transform:rotate(5deg)}}
+}
+@media(max-width:790px){
+ .bar{height:59px}
+ #game{gap:15px;grid-template-columns:minmax(0,1fr)}
+ article{padding:14px 16px}
+ #buddy{top:12px;width:17%}
+ h1{font-size:25px;line-height:1.09;margin:7px 18% 9px 0}
+ #prompt{font-size:17px;line-height:1.32;margin-top:3px}
+ #drawing{margin:8px -2% 0}
+ #drawing svg{height:auto;max-height:149px}
+ .models-top{margin:5px 0 -6px}
+ .models-top button{font-size:13px;padding:0 10px}
+ .track{gap:10px;font-size:15px}
+ .track b{width:27px;height:27px;font-size:14px}
+ .track span{gap:6px}
+ #question{font-size:21px;margin:12px 0}
+ .numbers .answer{font-size:clamp(24px,7vw,32px);min-height:clamp(54px,8vh,70px);border-radius:14px}
+ .orders .answer{font-size:15px;line-height:1.3}
+ #answers{gap:10px}
+ #answers.methods{gap:8px}
+ .methods .answer{font-size:16px;gap:10px;padding:9px 11px;min-height:49px}
+ .methods b{height:29px;width:29px}
+ #selected{margin-top:10px;padding:1px 12px}
+ #choice{font-size:17px}
+ #game:not(.picking) article{padding-block:11px}
+ #game:not(.picking) :is(.tags,h1,#buddy,.models-top),.solved #drawing{display:none}
+ .thinking #drawing svg{max-height:96px}
+ .solved #feedback{margin-top:10px}
+ .marks{font-size:15px}
+}
+@media(max-width:375px){
+ .models-top button{font-size:12px;padding:0 7px}
+ #legend{padding:0}
+ #day{letter-spacing:.5px}
+ #topic{padding:3px 6px}
+ .orders{grid-template-columns:1fr}
+ .orders .answer{min-height:45px}
 }

@@ -50,26 +50,19 @@ const bloques=(()=>{
       if(typeof n==='string')return fondo+titulo+texto(cx,108,n,Math.min(34,(mw-10)/(n.length*.59)),t==='si'?'#106246':'#244f70');
       const x0=filas?101:cx-Math.min(n,cols)*s/2;
       const y0=filas?y+40-s/2:90-Math.ceil(n/cols)*s/2;
-      const piezas=rep(n,j=>unidad(x0+(j%cols)*s,y0+Math.floor(j/cols)*s,s*.88,t,icon));
+      const simbolo=icon&&({Gallinas:"🐔",Conejos:"🐇"}[nombre]||icon);
+      const piezas=rep(n,j=>unidad(x0+(j%cols)*s,y0+Math.floor(j/cols)*s,s*.88,t,simbolo));
       const cifra=solucion?texto(filas?371:cx,filas?y+48:164,n,23,t==='no'?'#a43724':'#12664b'):'';
       return fondo+titulo+piezas+cifra;
     }).join('');
     return svg(w,h,contenido);
   }
-  function vistas(reto,i,icon){
-    const paso=reto.pasos[i];
-    const ini=i===0?reto.inicio:reto.pasos[0].dibujo;
-    return [[grafico(ini,icon),i===0?'Mira los datos del problema.':'Recuerda el primer paso.'],
-            [grafico(paso.dibujo,icon),paso.pista]];
-  }
-  function explicar(reto,i,ok,icon){
-    const p=reto.pasos[i];
-    const alt=p.dibujo.map(([label,n,t])=>label+' · '+n+(t==='no'?' que se apartan':'')).join('. ');
-    return {svg:grafico(p.dibujo,icon,ok),alt,resultado:ok?p.resultado:p.pista};
+  function descripcion(paneles){
+    return paneles.map(([nombre,n,t])=>nombre+' · '+n+(t==='no'?' que se apartan':'')).join('. ');
   }
   function mini(i){
     const scale=[26,8,4,3][i],width=[1.35,10.35,10.35,13.5][i],h=[1,1,10,10][i];
     return svg(96,58,ficha(i,(96-width*scale)/2,29-(h-(i===3?3:.3))*scale/2,scale));
   }
-  return {vistas,mini,explicar};
+  return {grafico,descripcion,mini};
 })();
