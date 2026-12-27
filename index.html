@@ -56,9 +56,10 @@
 </article>
 <section id="exercise" aria-labelledby="question">
 <div class="track" aria-label="Pasos del problema"><span id="first"><b>1</b> Responde</span><i></i><span id="second"><b>2</b> Explica</span></div>
-<div id="selected" hidden><span>Tu respuesta <strong id="choice"></strong></span><button id="change">Cambiar</button></div>
+<div id="selected" hidden><span>✓ Respuesta correcta <strong id="choice"></strong></span></div>
 <h2 id="question" tabindex="-1"></h2>
 <div id="answers"></div>
+<p id="verdict" hidden role="status"></p>
 <p id="clue" role="status" hidden></p>
 <div id="feedback" aria-live="polite"></div>
 <div id="actions"></div>
@@ -72,9 +73,15 @@
 <div class="heading"><h2 id="libtitle">Mapa de niveles</h2><button id="close" aria-label="Cerrar">×</button></div>
 <p id="stats"></p>
 <p id="mapTotal"></p>
+<button id="showTimes">Mis tiempos <span>Últimos 5 retos del nivel →</span></button>
 <button id="assessment">Prueba de nivel <span>6 problemas →</span></button>
 <div id="catalog"></div>
 <small>Toca cualquier nivel para jugar. La estrella indica que ya lo has superado. Para conseguirla, resuelve 5 problemas seguidos acertando tanto la respuesta como el razonamiento al primer intento.</small>
+</dialog>
+<dialog id="history" aria-labelledby="timeTitle">
+<div class="heading"><h2 id="timeTitle">Mis tiempos</h2><button id="exitTimes" aria-label="Cerrar tiempos">×</button></div>
+<p>Se suma el tiempo de los intentos. El reloj se pausa cuando sales de la app. Puedes pensar con calma, el tiempo no cambia tu puntuación.</p>
+<div id="records"></div>
 </dialog>
 <dialog id="pieces" aria-labelledby="pieces-title">
 <div class="heading"><h2 id="pieces-title">Mis piezas</h2><button id="exitPieces" aria-label="Cerrar">×</button></div>
