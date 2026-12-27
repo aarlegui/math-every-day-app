@@ -1,0 +1,24 @@
+{
+  "name": "Math Every Day",
+  "short_name": "Math Every Day",
+  "description": "Practica el razonamiento matemático con un reto al día.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf9f4",
+  "theme_color": "#faf9f4",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "./"
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Every Day">
+<meta name="theme-color" content="#faf9f4">
+<title>Math Every Day · Retos de razonamiento</title>
+<link rel="icon" href="marca.svg">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="logo"><img src="marca.svg" width="38" height="38" alt="">Math Every Day</div>
+<nav><span id="streak" aria-label="Racha de días"></span>
+<button id="open" aria-haspopup="dialog"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>Niveles</button></nav>
+</div></header>
+<main class="wrap">
+<div id="alert" role="alert" hidden></div>
+<div class="overview" hidden>
+  <button id="level" aria-haspopup="dialog"><span id="badge"></span><span id="levelname"></span><span id="meter"></span></button>
+  <span id="offline" role="status" aria-live="polite">Preparando el modo sin conexión…</span>
+</div>
+<div id="game" hidden>
+<article>
+<div class="tags"><span id="day"></span><span id="topic"></span></div>
+<h1 id="title"></h1>
+<p id="problem"></p>
+<div id="models" hidden>
+<div class="models-top">
+<div role="group" aria-label="Ilustración"><button id="useBlocks" aria-pressed="true">Bloques</button><button id="useScene" aria-pressed="false">Dibujo</button></div>
+<button id="legend" aria-haspopup="dialog">Mis piezas <span aria-hidden="true">ⓘ</span></button>
+</div>
+</div>
+<div id="drawing" aria-hidden="true"></div>
+<div id="walk" hidden>
+<button id="back" aria-label="Paso anterior del dibujo">‹</button>
+<div><p id="instruction" aria-live="polite"></p><div id="dots" aria-hidden="true"></div></div>
+<button id="forward" aria-label="Paso siguiente del dibujo">›</button>
+</div>
+</article>
+<section id="exercise" aria-labelledby="question">
+<div class="track"><span id="stage"></span><div id="steps" aria-hidden="true"></div></div>
+<h2 id="question" tabindex="-1"></h2>
+<div id="answers"></div>
+<div id="feedback" aria-live="polite"></div>
+<div id="actions"></div>
+</section>
+</div>
+<p id="loading">Preparando los retos…</p>
+<noscript>Activa JavaScript para abrir los retos.</noscript>
+</main>
+<dialog id="library" aria-labelledby="libtitle">
+<div class="heading"><h2 id="libtitle">Tus niveles</h2><button id="close" aria-label="Cerrar">×</button></div>
+<p id="stats"></p>
+<div id="catalog"></div>
+<small>Completa los retos de un nivel para abrir el siguiente. Tu avance se guarda en este dispositivo.</small>
+</dialog>
+<dialog id="pieces" aria-labelledby="pieces-title">
+<div class="heading"><h2 id="pieces-title">Mis piezas</h2><button id="exitPieces" aria-label="Cerrar">×</button></div>
+<p>Diez cubitos forman una barra, diez barras forman una placa y diez placas forman un cubo grande.</p>
+<div id="pieceList"></div>
+<button id="returnGame">Volver al reto</button>
+</dialog>
+<script src="dibujos.js"></script>
+<script src="bloques.js"></script>
+<script src="app.js"></script>
+</body></html>
