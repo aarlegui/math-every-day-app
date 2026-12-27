@@ -23,26 +23,8 @@
             "error": "Has calculado lo que recibe Noelia. La pregunta es cuántos conservas tú."
           }
         ],
-        "explicacion": "Cada grupo tiene 6 caramelos. Noelia recibe 6 y tú conservas los otros 18. Juntos suman los 24 del principio."
-      },
-      {
-        "pregunta": "¿Cómo puedes comprobarlo sin restar?",
-        "pista": "Mira las cuatro filas de caramelos. Una es para Noelia.",
-        "opciones": [
-          {
-            "texto": "Cuento 3 grupos de 4. El 4 de «un cuarto» dice cuántos caramelos hay en cada grupo.",
-            "error": "El 4 indica el número de grupos. Cuatro grupos de 4 solo sumarían 16 caramelos."
-          },
-          {
-            "texto": "Divido 24 entre 3 porque me quedan 3 grupos.",
-            "error": "Los 24 caramelos incluyen también el grupo de Noelia. ¿En cuántos grupos los repartiste al principio?"
-          },
-          {
-            "texto": "Cuento los 3 grupos que conservo. Como cada uno tiene 6, multiplico 3 por 6.",
-            "correcta": true
-          }
-        ],
-        "explicacion": "Quedarte con tres cuartos de 24 es quedarte con tres grupos de 6. Así llegas a 18 de otra manera."
+        "explicacion": "Cada grupo tiene 6 caramelos. Noelia recibe 6 y tú conservas los otros 18. Juntos suman los 24 del principio.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Cuántos caramelos me quedan esta vez?",
@@ -62,7 +44,8 @@
           }
         ],
         "explicacion": "De 12 caramelos, Noelia recibe 3 y tú te quedas con 9. Al reducir el total a la mitad, cada parte también se reduce a la mitad.",
-        "situacion": "Esta vez tengo 12 caramelos y vuelvo a darle un cuarto a Noelia."
+        "situacion": "Esta vez tengo 12 caramelos y vuelvo a darle un cuarto a Noelia.",
+        "modelo": 2
       }
     ],
     "nivel": 1
@@ -91,7 +74,8 @@
             "error": "Con esas 6 galletas, ¿podrías dar una más a cada amigo?"
           }
         ],
-        "explicacion": "Tres rondas de 4 usan 12 galletas. Quedan 2 y harían falta 4 para una ronda más."
+        "explicacion": "Tres rondas de 4 usan 12 galletas. Quedan 2 y harían falta 4 para una ronda más.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Cuántas galletas más necesitamos para que cada amigo tenga 4?",
@@ -110,27 +94,8 @@
             "error": "Acordamos repartir las galletas enteras. ¿Cuántas necesita cada uno de esos dos amigos?"
           }
         ],
-        "explicacion": "Cuatro amigos con 4 galletas suman 16. Tenemos 14, así que faltan 2."
-      },
-      {
-        "pregunta": "¿Cuántas galletas puede recibir cada uno como máximo?",
-        "pista": "Busca el mayor múltiplo de 3 que no pase de 14.",
-        "opciones": [
-          {
-            "texto": "Tocan a 5 porque 15 es el múltiplo de 3 más cercano a 14.",
-            "error": "Estar cerca no basta. Para dar 5 a cada amigo necesitarías una galleta más."
-          },
-          {
-            "texto": "Tocan a 3 porque hay 3 amigos. Sobran 5.",
-            "error": "Todavía hay suficientes para dar otra galleta a cada amigo."
-          },
-          {
-            "texto": "Tocan a 4 y sobran 2 porque 3 grupos de 4 suman 12.",
-            "correcta": true
-          }
-        ],
-        "explicacion": "Con 3 amigos puedes hacer 4 rondas completas. Las 2 galletas que quedan no alcanzan para la quinta.",
-        "situacion": "Ahora somos 3 amigos. Repartimos las 14 galletas por igual, sin partir ninguna."
+        "explicacion": "Cuatro amigos con 4 galletas suman 16. Tenemos 14, así que faltan 2.",
+        "modelo": 1
       }
     ],
     "nivel": 1
@@ -159,26 +124,8 @@
             "correcta": true
           }
         ],
-        "explicacion": "Suben 2 personas más de las que bajan. El vagón pasa de 18 a 20 personas."
-      },
-      {
-        "pregunta": "¿Qué cuenta permite comprobar que ahora viajan 20 personas?",
-        "pista": "Empieza por contar cuánta gente sigue dentro justo después de que bajen 5.",
-        "opciones": [
-          {
-            "texto": "Resto 5 a 18 y quedan 13. Luego sumo 7 y llego a 20.",
-            "correcta": true
-          },
-          {
-            "texto": "Sumo 5 a 18 y luego resto 7 porque hay dos movimientos opuestos.",
-            "error": "Cuando alguien baja, ¿el número de personas dentro aumenta o disminuye?"
-          },
-          {
-            "texto": "Sumo 7 a 18 y obtengo 25 porque quienes bajaron ya se han ido.",
-            "error": "Las 5 personas que bajaron sí estaban entre las 18 iniciales."
-          }
-        ],
-        "explicacion": "Puedes seguir cada cambio en orden o sumar directamente la diferencia de 2. Ambos caminos dan 20."
+        "explicacion": "Suben 2 personas más de las que bajan. El vagón pasa de 18 a 20 personas.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Cuántas personas deben subir para volver a las 18 del inicio?",
@@ -198,7 +145,8 @@
           }
         ],
         "explicacion": "Para pasar de 20 a 18, tienen que bajar 2 personas más de las que suben. Si bajan 8, deben subir 6.",
-        "situacion": "Hay 20 personas en el vagón. En la siguiente parada bajan 8."
+        "situacion": "Hay 20 personas en el vagón. En la siguiente parada bajan 8.",
+        "modelo": 2
       }
     ],
     "nivel": 1
@@ -227,26 +175,8 @@
             "error": "Ya sabes qué es un quinto. ¿Cuántos grupos necesitas para tener dos quintos?"
           }
         ],
-        "explicacion": "Un quinto son 4 cromos y dos quintos son 8."
-      },
-      {
-        "pregunta": "¿Qué parte del álbum es de deportes?",
-        "pista": "Imagina las cinco páginas del álbum con el mismo número de cromos en cada una.",
-        "opciones": [
-          {
-            "texto": "Tres quintos. De las 5 partes, 2 son de animales y las otras 3 son de deportes.",
-            "correcta": true
-          },
-          {
-            "texto": "Tres medios. Quedan 3 partes y hay 2 tipos de cromos.",
-            "error": "El denominador indica en cuántas partes iguales has dividido el álbum completo."
-          },
-          {
-            "texto": "Un quinto. Todo lo que queda es una sola categoría.",
-            "error": "Una categoría puede ocupar varias páginas. ¿Cuántas quedan después de apartar dos de las cinco?"
-          }
-        ],
-        "explicacion": "Los 3 grupos de deportes tienen 12 cromos. Los 8 de animales y los 12 de deportes suman 20."
+        "explicacion": "Un quinto son 4 cromos y dos quintos son 8.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Cuántos cromos son de deportes en este álbum?",
@@ -266,7 +196,8 @@
           }
         ],
         "explicacion": "Al cambiar el tamaño del álbum se mantiene la fracción de deportes. Ahora cada una de las 3 partes contiene 6 cromos.",
-        "situacion": "En otro álbum hay 30 cromos. Dos quintos son de animales y el resto son de deportes."
+        "situacion": "En otro álbum hay 30 cromos. Dos quintos son de animales y el resto son de deportes.",
+        "modelo": 2
       }
     ],
     "nivel": 2
@@ -295,29 +226,11 @@
             "error": "Cuatro lados iguales forman un cuadrado. ¿Exige el enunciado que los cuatro lados sean iguales?"
           }
         ],
-        "explicacion": "El perímetro fija la suma del largo y el ancho en 10 m. Para hallar el área hay que multiplicarlos. Vamos a buscar dos ejemplos."
+        "explicacion": "Con los mismos 20 m de valla, un huerto encierra 24 m² y el otro 21 m². Cambia el área aunque el borde mida lo mismo.",
+        "modelo": 0
       },
       {
-        "pregunta": "¿Qué comparación demuestra que el área puede cambiar?",
-        "pista": "Comprueba primero que cada huerto usa exactamente 20 m de valla. Luego compara las áreas.",
-        "opciones": [
-          {
-            "texto": "6 × 4 y 4 × 6. Cambia el orden de las medidas, así que cambia la superficie.",
-            "error": "Girar un huerto no cambia el terreno que ocupa. Los dos productos dan 24."
-          },
-          {
-            "texto": "6 × 4 y 6 × 5. Las áreas son 24 y 30 m², así que ya tenemos dos casos.",
-            "error": "El segundo huerto necesita 6 + 5 + 6 + 5 metros de valla. ¿Cumple la condición?"
-          },
-          {
-            "texto": "6 × 4 y 7 × 3. Ambos tienen 20 m de borde, pero encierran 24 y 21 m².",
-            "correcta": true
-          }
-        ],
-        "explicacion": "Has encontrado un contraejemplo. Basta una pareja con igual perímetro y distinta área para demostrar que la afirmación inicial falla."
-      },
-      {
-        "pregunta": "¿Cómo refutarías que todos los mosaicos rectangulares de 12 baldosas cuadradas iguales tienen el mismo perímetro?",
+        "pregunta": "¿Cómo demostrarías que sus perímetros pueden ser distintos?",
         "pista": "Ahora se conserva el número de baldosas. Cuenta los lados que quedan en el borde de cada mosaico.",
         "opciones": [
           {
@@ -333,7 +246,9 @@
             "error": "El segundo mosaico usa 15 baldosas. Busca otra pareja de números cuyo producto sea 12."
           }
         ],
-        "explicacion": "Has aplicado la misma estrategia al revés. Primero mantuviste fijo el perímetro y después el área."
+        "explicacion": "Los dos tienen 12 baldosas. Al alargar el mosaico, el borde pasa de 14 a 16 lados de baldosa.",
+        "modelo": 2,
+        "situacion": "Dos mosaicos rectangulares tienen 12 baldosas cuadradas iguales cada uno."
       }
     ],
     "nivel": 2
@@ -362,7 +277,8 @@
             "error": "La tienda descuenta un porcentaje del precio completo de septiembre, incluida la parte que ya costaba la mochila."
           }
         ],
-        "explicacion": "La subida añade 20 €. El descuento quita el 20 % de 120 €, es decir, 24 €. El precio final es 96 €."
+        "explicacion": "La subida añade 20 €. El descuento quita el 20 % de 120 €, es decir, 24 €. El precio final es 96 €.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Qué rebaja devolvería los 120 € a los 100 € iniciales?",
@@ -381,26 +297,8 @@
             "error": "Aquí partimos de 120 €. ¿Por qué estaríamos calculando una fracción de 80?"
           }
         ],
-        "explicacion": "La rebaja se mide respecto al precio actual. Quitar una sexta parte de 120 € equivale a restar 20 €."
-      },
-      {
-        "pregunta": "Un depósito con 80 litros pierde la mitad. ¿Qué aumento porcentual necesita para recuperar el nivel inicial?",
-        "pista": "Toma como referencia lo que queda en el depósito.",
-        "opciones": [
-          {
-            "texto": "Un 50 %, porque perdió la mitad y hay que recuperar esa misma fracción.",
-            "error": "La mitad de los 40 litros restantes son 20 litros. ¿Llegarías así a 80?"
-          },
-          {
-            "texto": "Un 200 %, porque el nivel final debe ser el doble del actual.",
-            "error": "El nivel final será el 200 % del actual. La pregunta pide solo cuánto se añade."
-          },
-          {
-            "texto": "Un 100 %, porque quedan 40 litros y hay que añadir otros 40.",
-            "correcta": true
-          }
-        ],
-        "explicacion": "Para duplicar una cantidad añades una cantidad igual a la que tienes. El aumento es del 100 %."
+        "explicacion": "La rebaja se mide respecto al precio actual. Quitar una sexta parte de 120 € equivale a restar 20 €.",
+        "modelo": 1
       }
     ],
     "nivel": 2
@@ -429,7 +327,8 @@
             "correcta": true
           }
         ],
-        "explicacion": "Hay seis parejas que suman 7 y una que suma 12. Cada pareja de resultados tiene la misma probabilidad."
+        "explicacion": "Hay seis parejas que suman 7 y una que suma 12. Cada pareja de resultados tiene la misma probabilidad.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Por qué contamos por separado (2, 5) y (5, 2)?",
@@ -448,26 +347,8 @@
             "error": "Al intercambiar dos seises, ¿puedes distinguir las dos fotos por el valor de cada dado?"
           }
         ],
-        "explicacion": "Cada color identifica un dado. Cambiar las caras de color da otro resultado solo si sus valores son distintos."
-      },
-      {
-        "pregunta": "Al lanzar dos monedas equilibradas e independientes, ¿dos caras es tan probable como una cara y una cruz?",
-        "pista": "Distingue la primera moneda de la segunda.",
-        "opciones": [
-          {
-            "texto": "Sí, porque son dos de los tres recuentos posibles de caras.",
-            "error": "El recuento de una sola cara esconde más de un orden posible."
-          },
-          {
-            "texto": "No. Una cara y una cruz pueden salir en dos órdenes, y dos caras solo en uno.",
-            "correcta": true
-          },
-          {
-            "texto": "No. Dos caras son más probables porque cada moneda puede dar cara.",
-            "error": "Para tener dos caras deben acertar las dos monedas a la vez. Prueba a enumerar los cuatro pares."
-          }
-        ],
-        "explicacion": "De los cuatro pares equiprobables, dos son mixtos y solo uno tiene dos caras. Las probabilidades son 1/2 y 1/4."
+        "explicacion": "Cada color identifica un dado. Cambiar las caras de color da otro resultado solo si sus valores son distintos.",
+        "modelo": 1
       }
     ],
     "nivel": 3
@@ -496,7 +377,8 @@
             "error": "Volver al inicio deja el desplazamiento en cero, pero el cuentakilómetros sigue sumando recorrido."
           }
         ],
-        "explicacion": "La ida dura una hora y la vuelta media hora. Marta pasa dos tercios del tiempo a la velocidad menor."
+        "explicacion": "La ida dura una hora y la vuelta media hora. Marta pasa dos tercios del tiempo a la velocidad menor.",
+        "modelo": 0
       },
       {
         "pregunta": "¿Qué cálculo usa las unidades adecuadas para hallar la media?",
@@ -515,26 +397,8 @@
             "correcta": true
           }
         ],
-        "explicacion": "Treinta minutos equivalen a media hora. En hora y media a 16 km/h se recorren exactamente 24 km."
-      },
-      {
-        "pregunta": "Otro día pedalea media hora a cada velocidad. ¿Qué cambia?",
-        "pista": "Esta vez los dos tramos duran lo mismo.",
-        "opciones": [
-          {
-            "texto": "La media sigue en 16 km/h porque las dos velocidades son las mismas.",
-            "error": "Ha cambiado el reparto del tiempo. Calcula qué distancia cubre ahora en cada media hora."
-          },
-          {
-            "texto": "Ahora sí da 18 km/h. Recorre 6 km y 12 km en una hora en total.",
-            "correcta": true
-          },
-          {
-            "texto": "La media supera 18 km/h porque recorre más kilómetros a la velocidad alta.",
-            "error": "Ambas velocidades duran 30 minutos. ¿Cuántos kilómetros ha recorrido al terminar esa hora?"
-          }
-        ],
-        "explicacion": "Cuando los tiempos son iguales, la media aritmética de las dos velocidades sí representa el viaje."
+        "explicacion": "Treinta minutos equivalen a media hora. En hora y media a 16 km/h se recorren exactamente 24 km.",
+        "modelo": 1
       }
     ],
     "nivel": 3
@@ -563,7 +427,8 @@
             "error": "Una caja con etiqueta de una sola fruta podría contener mezcla. ¿Ocurre eso con la que dice «Mezcla»?"
           }
         ],
-        "explicacion": "La caja «Mezcla» tiene que ser de una sola fruta. Una muestra identifica todo su contenido."
+        "explicacion": "La caja «Mezcla» tiene que ser de una sola fruta. Una muestra identifica todo su contenido.",
+        "modelo": 0
       },
       {
         "pregunta": "Sale una pera de «Mezcla». ¿Qué contiene la caja «Manzanas»?",
@@ -582,26 +447,8 @@
             "correcta": true
           }
         ],
-        "explicacion": "Al descartar las dos cajas de una sola fruta, queda la mezcla. La caja «Peras» debe contener solo manzanas."
-      },
-      {
-        "pregunta": "Si solo supieras que alguna etiqueta es falsa, ¿bastaría con sacar una pera de «Mezcla» para identificar esa caja?",
-        "pista": "¿Podría ser correcta esa etiqueta y estar intercambiadas las otras dos?",
-        "opciones": [
-          {
-            "texto": "No. La pera podría venir tanto de una mezcla real como de la caja de solo peras.",
-            "correcta": true
-          },
-          {
-            "texto": "Sí. Si una etiqueta es falsa, las tres tienen que serlo.",
-            "error": "Imagina que se intercambian solo dos etiquetas y se deja la tercera en su sitio."
-          },
-          {
-            "texto": "Sí. Ver una pera demuestra que no hay manzanas en esa caja.",
-            "error": "Sacar una pera confirma su presencia, pero ¿qué sabes sobre la fruta que sigue dentro?"
-          }
-        ],
-        "explicacion": "La deducción dependía de que todas las etiquetas fueran falsas. Al debilitar esa condición, una muestra deja de ser suficiente."
+        "explicacion": "Al descartar las dos cajas de una sola fruta, queda la mezcla. La caja «Peras» debe contener solo manzanas.",
+        "modelo": 1
       }
     ],
     "nivel": 3
