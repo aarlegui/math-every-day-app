@@ -33,6 +33,14 @@ const bloques=(()=>{
   function unidad(x,y,s,t,icon){
     if(t==='hueco')return '<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="4" fill="white" stroke="#a86424" stroke-dasharray="4 3" stroke-width="2"/>';
     const marca=t==='no'?'<path d="M'+x+' '+(y+s)+'l'+s+' '+(-s)+'" stroke="#a43724" stroke-linecap="round" stroke-width="3"/>':'';
+    // Una sola huella por pata. El emoji habitual incluye dos huellas.
+    if(icon==='🐾')return `<g transform="translate(${x} ${y}) scale(${s/32})" fill="#65503e">
+      <ellipse cx="6" cy="13" rx="3" ry="4.5"/><ellipse cx="12.5" cy="7" rx="3" ry="4.5"/>
+      <ellipse cx="20" cy="7" rx="3" ry="4.5"/><ellipse cx="26" cy="13" rx="3" ry="4.5"/>
+      <path d="M6 24Q16 3 26 24Q28 31 20 29Q16 27 12 29Q4 31 6 24"/></g>`+marca;
+    if(icon==='triciclo')return `<g transform="translate(${x} ${y}) scale(${s/32})" fill="none" stroke-width="2.5">
+      <path d="M5 22L18 12L25 22M11 24L18 12M15 7H21L25 22M8 14H15" stroke="#bf4e17"/>
+      <g stroke="#26483d"><circle cx="5" cy="22" r="3.5"/><circle cx="12" cy="25" r="4"/><circle cx="25" cy="22" r="6"/></g></g>`;
     return (icon?texto(x+s/2,y+s*.84,icon,s*.9):ficha(0,x,y+s*.23,s*.74))+marca;
   }
   // Las filas y columnas conservan el tamaño de las piezas para poder comparar.
@@ -41,7 +49,7 @@ const bloques=(()=>{
     const total=paneles.length,w=400,h=178;
     const mw=filas?390:w/total-6;
     const max=Math.max(1,...paneles.map(p=>typeof p[1]==='number'?p[1]:0));
-    const cols=filas?max:Math.min(max,Math.max(2,Math.min(total===1?10:total===2?5:3,Math.ceil(Math.sqrt(max*mw/93)))));
+    const cols=filas?max:max===4&&total<6?2:Math.min(max,Math.max(2,Math.min(total===1?10:total===2?5:3,Math.ceil(Math.sqrt(max*mw/93)))));
     const s=filas?Math.min(43,252/cols):Math.min(46,(mw-7)/cols,100/Math.ceil(max/cols));
     const contenido=paneles.map(([nombre,n,t],i)=>{
       const x=filas?5:3+i*(mw+6),y=filas?5+i*86:5,cx=x+mw/2;
@@ -50,7 +58,7 @@ const bloques=(()=>{
       if(typeof n==='string')return fondo+titulo+texto(cx,108,n,Math.min(34,(mw-10)/(n.length*.59)),t==='si'?'#106246':'#244f70');
       const x0=filas?101:cx-Math.min(n,cols)*s/2;
       const y0=filas?y+40-s/2:90-Math.ceil(n/cols)*s/2;
-      const simbolo=icon&&({Gallinas:"🐔",Conejos:"🐇"}[nombre]||icon);
+      const simbolo=icon&&({Gallinas:"🐔",Conejos:"🐇",Bicis:"🚲",Triciclos:"triciclo"}[nombre]||icon);
       const piezas=rep(n,j=>unidad(x0+(j%cols)*s,y0+Math.floor(j/cols)*s,s*.88,t,simbolo));
       const cifra=solucion?texto(filas?371:cx,filas?y+48:164,n,23,t==='no'?'#a43724':'#12664b'):'';
       return fondo+titulo+piezas+cifra;
