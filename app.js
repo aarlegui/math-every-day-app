@@ -200,6 +200,7 @@ function ilustrarReto(){
 el('useBlocks').onclick=()=>{mode='bloques';ilustrarReto()};
 el('useScene').onclick=()=>{mode='dibujo';ilustrarReto()};
 el('legend').onclick=()=>{
+  pausar();
   const info=[['Unidad','1 cubito','1'],['Decena','10 cubitos','10'],['Centena','10 barras','100'],['Millar','10 placas','1000']];
   el('pieceList').replaceChildren(...info.map(([title,description,number],i)=>{
     const item=ui('div',''),label=ui('div','');
@@ -218,11 +219,72 @@ function streak(){
   el('streak').innerHTML='<svg width="21" height="24" viewBox="0 0 24 28" aria-hidden="true"><path d="M11 1C12 9 2 10 2 17a10 10 0 0020 0c0-3-1-6-4-9 0 3-1 4-2 4C17 6 14 3 11 1" fill="#ee8037"/><path d="M12 14c0 4-5 5-4 9 1 4 8 4 9-1 0-3-3-6-5-8" fill="#ffd669"/></svg>'+count;
   el('streak').setAttribute('aria-label','Racha de '+count+(count===1?' día':' días'));
 }
-// Los dos pasos se califican juntos. Se puede cambiar la respuesta antes de justificarla.
+// Milisegundos de práctica activa. Se guardan cinco valores por problema:
+// primera respuesta, hasta acertar, intentos, razonamiento e intentos de razonamiento.
+const nuevaMedicion=()=>[0,0,0,0,0];
+let tiempos=nuevaMedicion(),inicio=null;
+function pausar(){
+  if(inicio===null)return;
+  const pos=index===0?1:3;
+  tiempos[pos]=Math.min(86400000,tiempos[pos]+Math.max(0,Math.round(performance.now()-inicio)));
+  inicio=null;
+}
+function reanudar(){
+  if(inicio===null&&current&&!locked&&!document.hidden&&!el('library').open&&!el('pieces').open&&!el('history').open)
+    inicio=performance.now();
+}
+function suspender(){
+  if(inicio===null)return;
+  pausar();
+  if(!prueba&&tiempos.some((v,i)=>v!==(progress.plan.t?.[i]||0))){
+    progress.plan.t=tiempos.slice();
+    // Una pausa local no debe sustituir una partida más reciente de otro teléfono.
+    remember();
+  }
+}
+document.addEventListener('visibilitychange',()=>document.hidden?suspender():reanudar());
+window.addEventListener('pagehide',suspender);
+window.addEventListener('pageshow',reanudar);
+for(const id of ['pieces','library','history'])el(id).addEventListener('close',reanudar);
+function duracion(ms){
+  if(ms<1000)return '<1 s';
+  const s=Math.round(ms/1000);
+  return s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');
+}
+function intentos(n){return n+(n===1?' intento':' intentos')}
+function ultimos(p){
+  return String(p.hist||'').split('|').filter(Boolean).slice(-5).map(s=>s.split(',').map(Number));
+}
+function resumen(t){
+  const panel=ui('div','','times');
+  panel.append(ui('span','Respuesta · '+duracion(t[1])+' · '+intentos(t[2])),
+               ui('span','Razonamiento · '+duracion(t[3])+' · '+intentos(t[4])));
+  if(t[2]>1)panel.append(ui('span','Primer intento en '+duracion(t[0])));
+  return panel;
+}
+el('showTimes').onclick=()=>{
+  pausar();
+  const p=progress.plan,datos=ultimos(p),box=el('records');
+  el('timeTitle').textContent='Mis tiempos · Nivel '+p.nivel;
+  box.replaceChildren();
+  if(!datos.length)box.append(ui('p','Cuando termines un problema de este nivel, verás aquí tus tiempos.'));
+  datos.forEach((t,i)=>{
+    const j=(p.turno-datos.length+i)%25,r=levels[p.nivel-1][j];
+    if(!r)return;
+    const linea=ui('div','','record');
+    linea.append(ui('strong','Problema '+(j+1)+' · '+r.titulo),ui('p',r.situacion),resumen(t));
+    box.prepend(linea);
+  });
+  el('history').showModal();
+  el('history').scrollTop=0;
+};
+el('exitTimes').onclick=()=>el('history').close();
+
 function guardarEleccion(){
   if(prueba)return;
   const p=progress.plan;
   p.paso=index;
+  p.t=tiempos.slice();
   if(index===1){
     p.eleccion=eleccion;
     progress.step[current.id]=1;
@@ -239,21 +301,44 @@ function enfocar(elemento){
   if(innerWidth<=790)document.querySelector('article').scrollIntoView({block:'start'});
   else window.scrollTo(0,0);
 }
-function cambiarRespuesta(){
-  if(locked)return;
-  index=0;
-  guardarEleccion();
-  showStep(true);
-}
-el('change').onclick=cambiarRespuesta;
 function elegirRespuesta(i){
   if(locked||index!==0)return;
+  pausar();
+  const opcion=current.pasos[0].opciones[i],bien=!!opcion.correcta;
+  tiempos[2]=Math.min(9999,tiempos[2]+1);
+  if(tiempos[2]===1)tiempos[0]=tiempos[1];
+  const b=el('answers').children[i];
+  b.className='answer '+(bien?'correct':'incorrect');
+  b.disabled=true;
+  const aviso=el('verdict');
+  aviso.hidden=false;
+  aviso.className=bien?'ok':'retry';
+  if(!bien){
+    aviso.textContent=opcion.texto+' no es correcto. Prueba otra opción.';
+    if(!prueba){
+      progress.plan.fallo=true;
+      progress.plan.racha=0;
+      guardarEleccion();
+      levelInfo();
+    }
+    aviso.scrollIntoView({block:'nearest'});
+    reanudar();
+    return;
+  }
+  locked=true;
   eleccion=i;
   index=1;
   guardarEleccion();
-  showStep(true);
+  for(const item of el('answers').children)item.disabled=true;
+  aviso.textContent='¡Correcto! '+opcion.texto+' · '+duracion(tiempos[1])+' · '+intentos(tiempos[2]);
+  el('clue').hidden=true;
+  const avanzar=button('Explica por qué →',()=>showStep(true),'primary');
+  el('actions').replaceChildren(avanzar);
+  avanzar.focus({preventScroll:true});
+  avanzar.scrollIntoView({block:'nearest'});
 }
 function showStep(focus){
+  el('verdict').hidden=true;
   locked=false;
   const razon=index===1;
   const [pregunta,metodo]=current.pasos;
@@ -265,13 +350,11 @@ function showStep(focus){
   el('second').setAttribute('aria-current',razon?'step':'false');
   el('selected').hidden=!razon;
   el('choice').textContent=razon?pregunta.opciones[eleccion].texto:'';
-  el('change').hidden=false;
   el('answers').hidden=false;
   el('answers').className=razon?'methods':current.nivel===19?'numbers orders':'numbers';
   el('answers').replaceChildren(...current.pasos[index].opciones.map((opt,i)=>{
     const b=button('',()=>razon?calificar(i):elegirRespuesta(i),'answer');
     if(razon)b.append(ui('b',String.fromCharCode(65+i)));
-    if(!razon&&eleccion!==null)b.setAttribute('aria-pressed',String(i===eleccion));
     b.append(ui('span',opt.texto));
     return b;
   }));
@@ -290,35 +373,37 @@ function showStep(focus){
   }
   ilustrarReto();
   if(focus)enfocar(el('question'));
+  reanudar();
 }
 function mostrarSolucion(respuesta,razon){
-  const a=!!respuesta.correcta,r=!!razon.correcta;
-  const titulo=a&&r?'¡Bien pensado!':a?'¡Resultado correcto! Revisa el porqué.':
-    r?'¡Buena idea! Revisa el resultado.':'Vamos a verlo paso a paso';
+  const r=!!razon.correcta;
+  const titulo=r?'¡Bien pensado!':'¡Resultado correcto! Revisa el porqué.';
   el('game').className='solved';
   el('answers').hidden=true;
   el('selected').hidden=true;
   el('clue').hidden=true;
   el('question').textContent=titulo;
   const feedback=el('feedback');
-  feedback.className=a&&r?'explained':'explained try';
+  feedback.className=r?'explained':'explained try';
   const marks=ui('div','','marks');
-  marks.append(ui('span',(a?'✓ ':'✕ ')+'Tu respuesta · '+respuesta.texto,a?'yes':'no'),
+  marks.append(ui('span','✓ Tu respuesta · '+respuesta.texto,'yes'),
                ui('span',(r?'✓ ':'✕ ')+'Tu idea · '+razon.texto,r?'yes':'no'));
   const panel=ui('figure','','reason'),chart=ui('div','');
   chart.innerHTML=bloques.grafico(current.dibujo,mode==='bloques'?null:current.icono,true);
   chart.setAttribute('role','img');
   chart.setAttribute('aria-label',bloques.descripcion(current.dibujo));
   panel.append(chart,ui('figcaption',current.resultado));
-  feedback.replaceChildren(marks,panel,ui('p',current.explicacion));
+  feedback.replaceChildren(marks,panel,ui('p',current.explicacion),resumen(tiempos));
 }
 function calificar(i){
   if(locked||index!==1)return;
   locked=true;
+  pausar();
+  tiempos[4]=Math.min(9999,tiempos[4]+1);
   const respuesta=current.pasos[0].opciones[eleccion],razon=current.pasos[1].opciones[i];
   const bien=!!respuesta.correcta&&!!razon.correcta;
   mostrarSolucion(respuesta,razon);
-  if(prueba)responderPrueba(bien);
+  if(prueba)responderPrueba(bien&&tiempos[2]===1);
   else if(bien){
     delete progress.plan.eleccion;
     complete();
@@ -326,11 +411,9 @@ function calificar(i){
   }else{
     progress.plan.fallo=true;
     progress.plan.racha=0;
-    // Cuando solo falla la explicación, conserva el resultado para el reintento.
-    if(!respuesta.correcta){index=0;eleccion=null}
     guardarEleccion();
     levelInfo();
-    el('actions').replaceChildren(button(respuesta.correcta?'Volver a elegir el porqué':'Volver a intentarlo',()=>showStep(true),'primary'));
+    el('actions').replaceChildren(button('Volver a elegir el porqué',()=>showStep(true),'primary'));
   }
   el('question').focus({preventScroll:true});
   if(innerWidth<=790)el('question').scrollIntoView({block:'start'});
@@ -342,6 +425,8 @@ function complete(){
   delete progress.step[current.id];
   if(!progress.days.includes(day))progress.days.push(day);
   p.paso=0;
+  p.hist=[...ultimos(p),tiempos].slice(-5).map(t=>t.join(',')).join('|');
+  delete p.t;
   p.turno++;
   const fallo=p.fallo;
   p.fallo=false;
@@ -376,9 +461,13 @@ function complete(){
 function loadChallenge(r){
   current=r;
   const p=progress.plan;
-  // Una partida del formato antiguo no tenía respuesta inicial guardada.
-  eleccion=p.paso===1&&Number.isInteger(p.eleccion)&&r.pasos[0].opciones[p.eleccion]?p.eleccion:null;
+  // La edición anterior no comprobaba la primera respuesta antes de avanzar.
+  const medida=Array.isArray(p.t)&&p.t.length===5&&p.t.every(v=>Number.isInteger(v)&&v>=0);
+  tiempos=medida?p.t.slice():nuevaMedicion();
+  inicio=null;
+  eleccion=medida&&p.paso===1&&Number.isInteger(p.eleccion)&&r.pasos[0].opciones[p.eleccion]?.correcta?p.eleccion:null;
   index=eleccion===null?0:1;
+  if(!index){p.paso=0;delete p.eleccion}
   levelInfo();
   el('title').textContent=r.titulo;
   el('day').textContent='Problema '+(levels[r.nivel-1].indexOf(r)+1);
@@ -410,6 +499,8 @@ function problemaPrueba(){
   const anterior=historial[historial.length-1];
   const nivel=anterior?Math.max(1,Math.min(levels.length,anterior.nivel+4,estimar(historial))):3;
   const pool=levels[nivel-1].filter(r=>!usados.has(r.id)&&r!==enCurso());
+  inicio=null;
+  tiempos=nuevaMedicion();
   current=pool[Math.floor(Math.random()*pool.length)];
   usados.add(current.id);
   index=0;
@@ -447,7 +538,7 @@ function resultadoPrueba(){
 }
 el('testExit').onclick=cerrarPrueba;
 const titulosMapa={
-  'Llegar a diez':'Llegar a 10','Pasar de diez':'Más de 10','Quitar por partes':'Restar',
+  'Multiplica y reparte':'Multiplica y reparte','Busca el grupo':'Grupos',
   'Lo que sobra':'Sobras','Suben y bajan':'El tren','Leer el reloj':'El reloj',
   'Que quepan todos':'¿Caben?','Precio de uno':'Precios','Ir hacia atrás':'Volver atrás',
   'Ordenar pistas':'Ordenar','Combinar pistas':'Dos pistas'
@@ -456,6 +547,7 @@ function renderMap(){
   const pruebaBtn=el('assessment');
   pruebaBtn.replaceChildren(ui('strong','Prueba de nivel'),ui('span',longitudPrueba+' problemas →'));
   pruebaBtn.hidden=!!prueba;
+  el('showTimes').hidden=!!prueba;
   pruebaBtn.onclick=empezarPrueba;
   const p=progress.plan;
   const total=Object.values(progress.planes).filter(v=>v.fin).length;
@@ -482,7 +574,9 @@ function renderMap(){
   });
 }
 function library(){
+  suspender();
   renderMap();
+  pausar();
   el('library').showModal();
   el('library').scrollTop=0;
 }
@@ -527,7 +621,7 @@ async function start(){
   el('open').disabled=true;
   try{
     list=window.retosLocales||await fetch('./retos.json',{cache:'no-cache'}).then(r=>r.json());
-    if(!list[0].dibujo||list[0].pasos[0].opciones.length!==6){offline();throw Error('Catálogo antiguo')}
+    if(list[0].id!=='m1-1'||!list[0].dibujo||list[0].pasos[0].opciones.length!==6){offline();throw Error('Catálogo antiguo')}
     names=[...new Map(list.map(r=>[r.nivel,r.tema])).values()];
     levels=names.map((_,i)=>list.filter(r=>r.nivel===i+1));
     await openProfile();
